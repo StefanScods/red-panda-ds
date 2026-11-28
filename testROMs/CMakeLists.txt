@@ -17,3 +17,4 @@ include(common/cmake/ndsRom.cmake)
 # ==================================================================================================
 add_subdirectory(template)
 add_subdirectory(dma/0_simple)
+add_subdirectory(dma/1_halt)

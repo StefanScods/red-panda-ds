@@ -26,3 +26,13 @@ TEST_F(TestE2E_DMA, DMA_0_SimpleTransfer) {
     ASSERT_EQ(bus->read32ARM9(0x0200101C), 0x22);
 }
 // =================================================================================================
+TEST_F(TestE2E_DMA, DMA_1_HaltReadsUntilFinished) {
+    core.loadROM(getTestROMFile("dma_1"));
+    E2ETestResult result = core.runTestHarness();
+
+    printTestResult(result, core);
+
+    ASSERT_TRUE(result.valid);
+    ASSERT_EQ(result.result, 1);
+}
+// =================================================================================================
