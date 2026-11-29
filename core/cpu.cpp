@@ -269,6 +269,7 @@ cycles ARM::THUMB_execute() {
 // ==================================================================================================
 cycles ARM::fetch() {
     if (justBranched) return 1;
+    if (shouldStallBeforeFetch(getActiveMemoryCheckFlags())) return 1;
     cycles cycleCount = 1;
     if (instructionQueue.empty()) {
         // Fetch the next 32 bits and increment PC.
@@ -712,12 +713,12 @@ void ARM::advanceInstructionPipeline() {
     }
 }
 // ==================================================================================================
-uint32_t ARM::getAddrOfNextInstructionToExecute() {
+uint32_t ARM::getAddrOfNextInstructionToExecute() const {
     uint32_t instructionSize = getThumbMode() ? THUMB_MODE_INST_SIZE : ARM_MODE_INST_SIZE;
     if (instuctionPipeLine[0].inst != NO_INSTRUCT) return instuctionPipeLine[0].addr;
     if (instuctionPipeLine[1].inst != NO_INSTRUCT) return instuctionPipeLine[1].addr;
     if (instuctionPipeLine[2].inst != NO_INSTRUCT) return instuctionPipeLine[2].addr;
-    return pc();
+    return readReg(PC_REGISTER_NUM);
 }
 // ==================================================================================================
 uint32_t ARM::readModeReg(ProcessorModes::ProcessorModes mode, uint32_t regNum) const {
@@ -910,7 +911,7 @@ void ARM::DEBUG_dumpCPUState() {
     LogMsg("=======================================");
 }
 // ==================================================================================================
-bool ARM::checkIfConditionPassed(ConditionMnemonics::ConditionMnemonics condition) {
+bool ARM::checkIfConditionPassed(ConditionMnemonics::ConditionMnemonics condition) const {
     bool Z = readBit(cpsr, Z_FLAG);
     bool C = readBit(cpsr, C_FLAG);
     bool N = readBit(cpsr, N_FLAG);

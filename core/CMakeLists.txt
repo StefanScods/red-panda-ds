@@ -25,6 +25,7 @@ set(EMU_CORE_SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/cpu.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/debugger.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/cartridge.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/busContention.cpp
 
    ${CMAKE_CURRENT_SOURCE_DIR}/armInterpreter/arm_decodeAndExecute.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/armInterpreter/arm_branch.cpp

@@ -160,6 +160,29 @@ struct PipelineStage {
 
 extern std::vector<std::string> g_regNames;
 
+// Used in Bus Contention logic.
+namespace MemoryAccessCheck {
+enum MemoryAccessCheck : uint8_t {
+    MEMORY_CHECK_NONE = 0,
+    MEMORY_CHECK_DMA = 1 << 0,
+};
+inline MemoryAccessCheck& operator|=(MemoryAccessCheck& lhs, MemoryAccessCheck rhs) {
+    lhs = static_cast<MemoryAccessCheck>(lhs | rhs);
+    return lhs;
+}
+}  // namespace MemoryAccessCheck
+struct MemoryAccessPacket {
+    uint32_t addr;
+    uint32_t size;
+    bool write;
+};
+struct InstructionMemoryAccessPattern {
+    MemoryAccessPacket accesses[2];
+    uint8_t count = 0;
+
+    void addAccess(uint32_t addr, uint32_t size, bool write);
+};
+
 // ==================================================================================================
 // Base CPU class.
 // ==================================================================================================
@@ -379,7 +402,12 @@ public:
         clearInstructionPipeline();
     }
 
-    uint32_t getAddrOfNextInstructionToExecute();
+    /**
+     * @brief Gets the address of the next instruction to execute.
+     *
+     * @return `uint32_t`
+     */
+    uint32_t getAddrOfNextInstructionToExecute() const;
 
     /**
      * @brief Read a register value.
@@ -446,7 +474,7 @@ public:
      *
      * @return `bool`
      */
-    bool getThumbMode() { return readBit(cpsr, T_BIT); }
+    bool getThumbMode() const { return readBit(cpsr, T_BIT); }
 
     /**
      * @brief Set the processor's thumb mode.
@@ -472,7 +500,7 @@ public:
      *
      * @return `uint32_t`
      */
-    uint32_t readSPSR() {
+    uint32_t readSPSR() const {
         if (spsr == nullptr) return 0;
         return *spsr;
     }
@@ -489,7 +517,7 @@ public:
      *
      * @return `uint32_t`
      */
-    uint32_t readCPSR() { return cpsr; }
+    uint32_t readCPSR() const { return cpsr; }
 
     /**
      * @brief Write to the APSR.
@@ -503,7 +531,7 @@ public:
      *
      * @return `uint32_t`
      */
-    uint32_t readAPSR() { return cpsr & 0xF0000000; }
+    uint32_t readAPSR() const { return cpsr & 0xF0000000; }
 
     /**
      * @brief Read from the IPCSYNC.
@@ -687,6 +715,128 @@ public:
     virtual void progressDMA(cycles numCycles);
 
     /**
+     * @brief Returns the active memory access check flags.
+     *
+     * @return `MemoryAccessCheck::MemoryAccessCheck`
+     */
+    virtual MemoryAccessCheck::MemoryAccessCheck getActiveMemoryCheckFlags() const;
+
+    /**
+     * @brief Extracts the effective address from an instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @return `uint32_t`
+     */
+    uint32_t extractAddressFromInstruction(uint32_t instruction) const;
+
+    /**
+     * @brief Determines the memory access pattern of a THUMB single data transfer instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_THUMB_SingleData(
+        uint32_t instruction, InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of a THUMB PUSH or POP instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_THUMB_PushPop(
+        uint32_t instruction, InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of a THUMB block data transfer instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_THUMB_BlockData(
+        uint32_t instruction, InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of a THUMB instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_THUMB(uint32_t instruction,
+                                                  InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of an ARM halfword transfer instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_ARM_HalfWord(
+        uint32_t instruction, InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of an ARM single data transfer instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_ARM_SingleData(
+        uint32_t instruction, InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of an ARM block data transfer instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_ARM_BlockData(
+        uint32_t instruction, InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Determines the memory access pattern of an ARM instruction.
+     *
+     * @param instruction The instruction to decode.
+     * @param pattern Reference to the memory access pattern.
+     */
+    void getMemoryAccessPatternOfInstuction_ARM(uint32_t instruction,
+                                                InstructionMemoryAccessPattern& pattern) const;
+    /**
+     * @brief Gets the memory access pattern of the next instruction.
+     *
+     * @return `InstructionMemoryAccessPattern`
+     */
+    virtual InstructionMemoryAccessPattern getMemoryAccessPatternOfNextInstuction() const;
+
+    /**
+     * @brief Checks whether an active DMA transfer stalls a memory access.
+     *
+     * @param check Memory access check flags.
+     * @param access Memory access packet.
+     * @return `bool`
+     */
+    bool shouldStallBeforeMemoryAccess_DMA(MemoryAccessCheck::MemoryAccessCheck check,
+                                           const MemoryAccessPacket& access) const;
+    /**
+     * @brief Checks whether a memory access must stall.
+     *
+     * @param check Memory access check flags.
+     * @param access Memory access packet.
+     * @return `bool`
+     */
+    bool shouldStallBeforeMemoryAccess(MemoryAccessCheck::MemoryAccessCheck check,
+                                       const MemoryAccessPacket& access) const;
+    /**
+     * @brief Checks whether any memory access in an instruction's access pattern must stall.
+     *
+     * @param check Memory access check flags.
+     * @param pattern Instruction memory access pattern.
+     * @return `bool`
+     */
+    bool shouldStallBeforeMemoryAccess(MemoryAccessCheck::MemoryAccessCheck check,
+                                       const InstructionMemoryAccessPattern& pattern) const;
+
+    /**
+     * @brief Checks whether an instruction fetch must stall.
+     *
+     * @param check Memory access check flags.
+     * @return `bool`
+     */
+    bool shouldStallBeforeFetch(MemoryAccessCheck::MemoryAccessCheck check) const;
+
+    /**
      * @brief Read the bus.
      *
      * @param address Address to read. Address should be word-aligned for 32bit reads or
@@ -756,7 +906,7 @@ public:
      *
      * @return `bool`
      */
-    bool checkIfConditionPassed(ConditionMnemonics::ConditionMnemonics condition);
+    bool checkIfConditionPassed(ConditionMnemonics::ConditionMnemonics condition) const;
 
     /**
      * @brief Update the CPU after a processor mode change has occurred.

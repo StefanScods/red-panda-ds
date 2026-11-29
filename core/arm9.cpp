@@ -591,14 +591,23 @@ cycles ARM946ES::cycle() {
         if (executeCooldown == 0 && instuctionPipeLine[0].inst != NO_INSTRUCT &&
             (instuctionPipeLine[1].inst != NO_INSTRUCT ||
              instuctionPipeLine[2].inst != NO_INSTRUCT)) {
-            // TODO Check if the next instruction uses a memory address that is held up by something
-            // else. If so executeCooldown++ and skip execution for now.
-
-            // Instruction is on the execute stage, execute a new instuction.
-            executeCooldown = execute();
-            // Decrement execution limit.
-            if (hasExecutionLimit && executionLimit >= 0) {
-                executionLimit--;
+            // Determine if we should stall this cycle.
+            bool shouldStall = false;
+            MemoryAccessCheck::MemoryAccessCheck activeMemoryChecks = getActiveMemoryCheckFlags();
+            if (activeMemoryChecks != MemoryAccessCheck::MEMORY_CHECK_NONE) {
+                InstructionMemoryAccessPattern accessPattern =
+                    getMemoryAccessPatternOfNextInstuction();
+                shouldStall = shouldStallBeforeMemoryAccess(activeMemoryChecks, accessPattern);
+            }
+            if (shouldStall) {
+                executeCooldown = 1;  // Stalling..
+            } else {
+                // Instruction is on the execute stage, execute a new instuction.
+                executeCooldown = execute();
+                // Decrement execution limit.
+                if (hasExecutionLimit && executionLimit >= 0) {
+                    executionLimit--;
+                }
             }
         }
 
@@ -606,9 +615,6 @@ cycles ARM946ES::cycle() {
         if (fetchCooldown == 0 && instuctionPipeLine[2].inst == NO_INSTRUCT &&
             (instuctionPipeLine[1].inst == NO_INSTRUCT ||
              instuctionPipeLine[0].inst == NO_INSTRUCT)) {
-            // TODO Check if the next instruction uses a memory address that is held up by something
-            // else. If so fetchCooldown++ and skip fetching for now.
-
             // Instruction pipeline has space, fetch a new instuction.
             fetchCooldown = fetch();
         }
