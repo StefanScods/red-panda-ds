@@ -95,7 +95,7 @@ inline void writeBit(T& data, bool value, uint8_t pos) {
  * @param rangeEnd The last bit to end reading from (inclusive).
  */
 template <typename T = uint32_t>
-inline uint32_t readBits(T data, uint8_t rangeStart, uint8_t rangeEnd) {
+inline T readBits(T data, uint8_t rangeStart, uint8_t rangeEnd) {
     assert(rangeStart < rangeEnd);
     uint8_t size = rangeEnd - rangeStart + 1;
     return (data >> rangeStart) & (uint32_t)((uint64_t)(1 << size) - 1);

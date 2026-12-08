@@ -88,6 +88,12 @@ ARM7TDMI::ARM7TDMI(BIOS* d_bios) : ARM(d_bios) {
     data_sequencial32BitAccessTimings[ARM7MemoryRegionNum::GBARAM] = 10;
     data_nonSequencial16BitAccessTimings[ARM7MemoryRegionNum::GBARAM] = 9;
     data_sequencial16BitAccessTimings[ARM7MemoryRegionNum::GBARAM] = 10;
+
+    // Timer set up.
+    for (int i = 0; i < NUM_TIMERS_PER_CPU; i++) {
+        timers[i].bindCPU(this, i, 1,
+                          ((i == (NUM_TIMERS_PER_CPU - 1)) ? nullptr : (&timers[i + 1])));
+    }
 }
 // ==================================================================================================
 ARM7TDMI::~ARM7TDMI() {

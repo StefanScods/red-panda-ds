@@ -7,6 +7,7 @@
 
 #include "bios.h"
 #include "dma.h"
+#include "timer.h"
 #include "types.h"
 #include "utils.h"
 
@@ -273,6 +274,8 @@ protected:
 
     // DMA.
     DMAController dmaController;
+    // Timer.
+    Timer timers[NUM_TIMERS_PER_CPU];
 
     // Breakpoints.
     std::unordered_set<uint32_t> breakpoints;

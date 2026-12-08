@@ -144,6 +144,12 @@ ARM946ES::ARM946ES(BIOS* d_bios) : ARM(d_bios) {
     // DS Memory Control
     EXMEMCNT = 0b0110000000000000;
     WRAMCNT = 0b11;
+
+    // Timer set up.
+    for (int i = 0; i < NUM_TIMERS_PER_CPU; i++) {
+        timers[i].bindCPU(this, i, 2,
+                          ((i == (NUM_TIMERS_PER_CPU - 1)) ? nullptr : (&timers[i + 1])));
+    }
 }
 // ==================================================================================================
 ARM946ES::~ARM946ES() {

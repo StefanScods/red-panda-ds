@@ -26,6 +26,14 @@ enum ARM7IOMemoryAddress : uint32_t {
     DMA3DAD = 0x40000D8,
     DMA3CNT_L = 0x40000DC,
     DMA3CNT_H = 0x40000DE,
+    TM0CNT_L = 0x4000100,
+    TM0CNT_H = 0x4000102,
+    TM1CNT_L = 0x4000104,
+    TM1CNT_H = 0x4000106,
+    TM2CNT_L = 0x4000108,
+    TM2CNT_H = 0x400010A,
+    TM3CNT_L = 0x400010C,
+    TM3CNT_H = 0x400010E,
     IPCSYNC = 0x4000180,
     IPCFIFOCNT = 0x4000184,
     IPCFIFOSEND = 0x4000188,
@@ -61,6 +69,14 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::DMA3DAD:
         case ARM7IOMemoryAddress::DMA3CNT_L:
         case ARM7IOMemoryAddress::DMA3CNT_H:
+        case ARM7IOMemoryAddress::TM0CNT_L:
+        case ARM7IOMemoryAddress::TM0CNT_H:
+        case ARM7IOMemoryAddress::TM1CNT_L:
+        case ARM7IOMemoryAddress::TM1CNT_H:
+        case ARM7IOMemoryAddress::TM2CNT_L:
+        case ARM7IOMemoryAddress::TM2CNT_H:
+        case ARM7IOMemoryAddress::TM3CNT_L:
+        case ARM7IOMemoryAddress::TM3CNT_H:
         case ARM7IOMemoryAddress::IME:
         case ARM7IOMemoryAddress::IE:
         case ARM7IOMemoryAddress::IF:
@@ -120,6 +136,26 @@ uint32_t Interconnect::read32IOARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::DMA3CNT_L: {
             uint32_t result = arm7ptr->readDMAControl(3, false);
             result = (result << 16) | arm7ptr->readDMAControl(3, true);
+            return result;
+        }
+        case ARM7IOMemoryAddress::TM0CNT_L: {
+            uint32_t result = arm7ptr->timers[0].readCNT_H();
+            result = (result << 16) | arm7ptr->timers[0].readCNT_L();
+            return result;
+        }
+        case ARM7IOMemoryAddress::TM1CNT_L: {
+            uint32_t result = arm7ptr->timers[1].readCNT_H();
+            result = (result << 16) | arm7ptr->timers[1].readCNT_L();
+            return result;
+        }
+        case ARM7IOMemoryAddress::TM2CNT_L: {
+            uint32_t result = arm7ptr->timers[2].readCNT_H();
+            result = (result << 16) | arm7ptr->timers[2].readCNT_L();
+            return result;
+        }
+        case ARM7IOMemoryAddress::TM3CNT_L: {
+            uint32_t result = arm7ptr->timers[3].readCNT_H();
+            result = (result << 16) | arm7ptr->timers[3].readCNT_L();
             return result;
         }
         case ARM7IOMemoryAddress::IPCSYNC: {
@@ -225,6 +261,30 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
         }
         case ARM7IOMemoryAddress::DMA3CNT_H: {
             return arm7ptr->readDMAControl(3, false);
+        }
+        case ARM7IOMemoryAddress::TM0CNT_L: {
+            return arm7ptr->timers[0].readCNT_L();
+        }
+        case ARM7IOMemoryAddress::TM0CNT_H: {
+            return arm7ptr->timers[0].readCNT_H();
+        }
+        case ARM7IOMemoryAddress::TM1CNT_L: {
+            return arm7ptr->timers[1].readCNT_L();
+        }
+        case ARM7IOMemoryAddress::TM1CNT_H: {
+            return arm7ptr->timers[1].readCNT_H();
+        }
+        case ARM7IOMemoryAddress::TM2CNT_L: {
+            return arm7ptr->timers[2].readCNT_L();
+        }
+        case ARM7IOMemoryAddress::TM2CNT_H: {
+            return arm7ptr->timers[2].readCNT_H();
+        }
+        case ARM7IOMemoryAddress::TM3CNT_L: {
+            return arm7ptr->timers[3].readCNT_L();
+        }
+        case ARM7IOMemoryAddress::TM3CNT_H: {
+            return arm7ptr->timers[3].readCNT_H();
         }
         case ARM7IOMemoryAddress::IPCSYNC: {
             return arm7ptr->readIPCSYNC();
@@ -406,6 +466,54 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::DMA3CNT_H + 1: {
             return readBits(arm7ptr->readDMAControl(3, false), 8, 15);
         }
+        case ARM7IOMemoryAddress::TM0CNT_L: {
+            return readBits(arm7ptr->timers[0].readCNT_L(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM0CNT_L + 1: {
+            return readBits(arm7ptr->timers[0].readCNT_L(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM0CNT_H: {
+            return readBits(arm7ptr->timers[0].readCNT_H(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM0CNT_H + 1: {
+            return readBits(arm7ptr->timers[0].readCNT_H(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM1CNT_L: {
+            return readBits(arm7ptr->timers[1].readCNT_L(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM1CNT_L + 1: {
+            return readBits(arm7ptr->timers[1].readCNT_L(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM1CNT_H: {
+            return readBits(arm7ptr->timers[1].readCNT_H(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM1CNT_H + 1: {
+            return readBits(arm7ptr->timers[1].readCNT_H(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM2CNT_L: {
+            return readBits(arm7ptr->timers[2].readCNT_L(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM2CNT_L + 1: {
+            return readBits(arm7ptr->timers[2].readCNT_L(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM2CNT_H: {
+            return readBits(arm7ptr->timers[2].readCNT_H(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM2CNT_H + 1: {
+            return readBits(arm7ptr->timers[2].readCNT_H(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM3CNT_L: {
+            return readBits(arm7ptr->timers[3].readCNT_L(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM3CNT_L + 1: {
+            return readBits(arm7ptr->timers[3].readCNT_L(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::TM3CNT_H: {
+            return readBits(arm7ptr->timers[3].readCNT_H(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::TM3CNT_H + 1: {
+            return readBits(arm7ptr->timers[3].readCNT_H(), 8, 15);
+        }
         case ARM7IOMemoryAddress::IME: {
             return readBits(arm7ptr->readIME(), 0, 7);
         }
@@ -496,6 +604,26 @@ void Interconnect::write32IOARM7(uint32_t addr, uint32_t data) {
             arm7ptr->writeDMAControl(3, data, true);
             return arm7ptr->writeDMAControl(3, data >> 16, false);
         }
+        case ARM7IOMemoryAddress::TM0CNT_L: {
+            arm7ptr->timers[0].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
+            arm7ptr->timers[0].writeCNT_H(static_cast<uint16_t>(data >> 16));
+            break;
+        }
+        case ARM7IOMemoryAddress::TM1CNT_L: {
+            arm7ptr->timers[1].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
+            arm7ptr->timers[1].writeCNT_H(static_cast<uint16_t>(data >> 16));
+            break;
+        }
+        case ARM7IOMemoryAddress::TM2CNT_L: {
+            arm7ptr->timers[2].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
+            arm7ptr->timers[2].writeCNT_H(static_cast<uint16_t>(data >> 16));
+            break;
+        }
+        case ARM7IOMemoryAddress::TM3CNT_L: {
+            arm7ptr->timers[3].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
+            arm7ptr->timers[3].writeCNT_H(static_cast<uint16_t>(data >> 16));
+            break;
+        }
         case ARM7IOMemoryAddress::IPCSYNC: {
             return arm7ptr->writeIPCSYNC(data);
         }
@@ -550,6 +678,30 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
         }
         case ARM7IOMemoryAddress::DMA3CNT_H: {
             return arm7ptr->writeDMAControl(3, data, false);
+        }
+        case ARM7IOMemoryAddress::TM0CNT_L: {
+            return arm7ptr->timers[0].writeCNT_L(data);
+        }
+        case ARM7IOMemoryAddress::TM0CNT_H: {
+            return arm7ptr->timers[0].writeCNT_H(data);
+        }
+        case ARM7IOMemoryAddress::TM1CNT_L: {
+            return arm7ptr->timers[1].writeCNT_L(data);
+        }
+        case ARM7IOMemoryAddress::TM1CNT_H: {
+            return arm7ptr->timers[1].writeCNT_H(data);
+        }
+        case ARM7IOMemoryAddress::TM2CNT_L: {
+            return arm7ptr->timers[2].writeCNT_L(data);
+        }
+        case ARM7IOMemoryAddress::TM2CNT_H: {
+            return arm7ptr->timers[2].writeCNT_H(data);
+        }
+        case ARM7IOMemoryAddress::TM3CNT_L: {
+            return arm7ptr->timers[3].writeCNT_L(data);
+        }
+        case ARM7IOMemoryAddress::TM3CNT_H: {
+            return arm7ptr->timers[3].writeCNT_H(data);
         }
         case ARM7IOMemoryAddress::IPCSYNC: {
             return arm7ptr->writeIPCSYNC(data);
