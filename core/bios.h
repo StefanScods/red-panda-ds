@@ -37,6 +37,11 @@ public:
      */
     virtual void onInit() {}
 
+    // Read accessors (address starts at 0).
+    virtual uint32_t read32(uint32_t address) = 0;
+    virtual uint16_t read16(uint32_t address) = 0;
+    virtual uint8_t read8(uint32_t address) = 0;
+
 protected:
     ARM* cpu = nullptr;
 };
@@ -70,6 +75,9 @@ public:
 
     // Overrides.
     void onInit() override;
+    uint32_t read32(uint32_t address) override;
+    uint16_t read16(uint32_t address) override;
+    uint8_t read8(uint32_t address) override;
 };
 /**
  * @brief NDS's ARM9 BIOS emulation model.

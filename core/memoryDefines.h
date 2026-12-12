@@ -21,6 +21,8 @@ namespace Core {
 #define SHARED_WRAM_SIZE 0x00008000  // 32 KB
 #define SHARED_WRAM_MASK 0x00007FFF
 
+#define ARM9_BIOS_MASK 0xFFFF8000
+
 #define ITCM_SIZE 0x8000
 #define DTCM_SIZE 0x4000
 

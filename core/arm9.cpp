@@ -1036,9 +1036,6 @@ void ARM946ES_ControlReg_Layout::write(uint32_t data) {
     }
     instructionCacheEnable = readBit(data, 12);
     exceptionVectors = readBit(data, 13);
-    if (exceptionVectors) {
-        LogError("Writing ARM946E-S Exception Vectors to high vectors is currently unsupported");
-    }
     cacheReplacement = readBit(data, 14);
     preARMv5Mode = readBit(data, 15);
     if (preARMv5Mode) {

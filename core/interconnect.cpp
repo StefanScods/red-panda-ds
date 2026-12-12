@@ -107,7 +107,8 @@ uint32_t Interconnect::read32ARM7(uint32_t addr, bool forceSafe) {
         }
 
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm7->DEBUG_pauseExecution();
+            LogError("Unsupported ARM7 32-bit read at " << hexString(addr));
             return INVALID_MEM_32BIT;
     }
     // Unreachable.
@@ -152,7 +153,8 @@ uint16_t Interconnect::read16ARM7(uint32_t addr, bool forceSafe) {
             return read16IOARM7(addr);
         }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm7->DEBUG_pauseExecution();
+            LogError("Unsupported ARM7 16-bit read at " << hexString(addr));
             return INVALID_MEM_16BIT;
     }
     // Unreachable.
@@ -195,7 +197,8 @@ uint8_t Interconnect::read8ARM7(uint32_t addr, bool forceSafe) {
             return read8IOARM7(addr);
         }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm7->DEBUG_pauseExecution();
+            LogError("Unsupported ARM7 8-bit read at  " << hexString(addr));
             return INVALID_MEM_8BIT;
     }
     // Unreachable.
@@ -242,7 +245,8 @@ void Interconnect::write32ARM7(uint32_t addr, uint32_t data, bool forceSafe) {
         }
 
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm7->DEBUG_pauseExecution();
+            LogError("Unsupported ARM7 32-bit write at " << hexString(addr));
             break;
     }
 }
@@ -287,7 +291,8 @@ void Interconnect::write16ARM7(uint32_t addr, uint16_t data, bool forceSafe) {
         }
 
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm7->DEBUG_pauseExecution();
+            LogError("Unsupported ARM7 16-bit write at " << hexString(addr));
             break;
     }
 }
@@ -330,7 +335,8 @@ void Interconnect::write8ARM7(uint32_t addr, uint8_t data, bool forceSafe) {
         }
 
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm7->DEBUG_pauseExecution();
+            LogError("Unsupported ARM7 8-bit write at " << hexString(addr));
             break;
     }
 }
@@ -383,9 +389,21 @@ uint32_t Interconnect::read32ARM9(uint32_t addr, bool forceSafe) {
         case (ARM9MemoryRegionNum::IO): {
             return read32IOARM9(addr);
         }
-
+        case (ARM9MemoryRegionNum::PALETTES): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::BIOS): {
+            return arm9->bios->read32(addr & ARM9_BIOS_MASK);
+        }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm9->DEBUG_pauseExecution();
+            LogError("Unsupported ARM9 32-bit read at " << hexString(addr));
             return INVALID_MEM_32BIT;
     }
     // Unreachable.
@@ -440,8 +458,21 @@ uint16_t Interconnect::read16ARM9(uint32_t addr, bool forceSafe) {
         case (ARM9MemoryRegionNum::IO): {
             return read16IOARM9(addr);
         }
+        case (ARM9MemoryRegionNum::PALETTES): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::BIOS): {
+            return arm9->bios->read16(addr & ARM9_BIOS_MASK);
+        }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm9->DEBUG_pauseExecution();
+            LogError("Unsupported ARM9 16-bit read at " << hexString(addr));
             return INVALID_MEM_16BIT;
     }
     // Unreachable.
@@ -495,8 +526,21 @@ uint8_t Interconnect::read8ARM9(uint32_t addr, bool forceSafe) {
         case (ARM9MemoryRegionNum::IO): {
             return read8IOARM9(addr);
         }
+        case (ARM9MemoryRegionNum::PALETTES): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            return 0;  // TODO.
+        }
+        case (ARM9MemoryRegionNum::BIOS): {
+            return arm9->bios->read8(addr & ARM9_BIOS_MASK);
+        }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm9->DEBUG_pauseExecution();
+            LogError("Unsupported ARM9 8-bit read at " << hexString(addr));
             return INVALID_MEM_8BIT;
     }
     // Unreachable.
@@ -551,9 +595,21 @@ void Interconnect::write32ARM9(uint32_t addr, uint32_t data, bool forceSafe) {
             write32IOARM9(addr, data);
             break;
         }
-
+        case (ARM9MemoryRegionNum::PALETTES): {
+            // TODO.
+            break;
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            // TODO.
+            break;
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            // TODO.
+            break;
+        }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm9->DEBUG_pauseExecution();
+            LogError("Unsupported ARM9 32-bit write at " << hexString(addr));
             break;
     }
 }
@@ -606,9 +662,21 @@ void Interconnect::write16ARM9(uint32_t addr, uint16_t data, bool forceSafe) {
             write16IOARM9(addr, data);
             break;
         }
-
+        case (ARM9MemoryRegionNum::PALETTES): {
+            // TODO.
+            break;
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            // TODO.
+            break;
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            // TODO.
+            break;
+        }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm9->DEBUG_pauseExecution();
+            LogError("Unsupported ARM9 16-bit write at " << hexString(addr));
             break;
     }
 }
@@ -660,9 +728,21 @@ void Interconnect::write8ARM9(uint32_t addr, uint8_t data, bool forceSafe) {
             write8IOARM9(addr, data);
             break;
         }
-
+        case (ARM9MemoryRegionNum::PALETTES): {
+            // TODO.
+            break;
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            // TODO.
+            break;
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            // TODO.
+            break;
+        }
         default:
-            LogError("Unsupported memory access at " << hexString(addr));
+            arm9->DEBUG_pauseExecution();
+            LogError("Unsupported ARM9 8-bit write at " << hexString(addr));
             break;
     }
 }
@@ -717,6 +797,18 @@ bool Interconnect::isAddressValidARM9(uint32_t addr) {
         }
         case (ARM9MemoryRegionNum::IO): {
             return isIOAddressValidARM9(addr);
+        }
+        case (ARM9MemoryRegionNum::PALETTES): {
+            return true;
+        }
+        case (ARM9MemoryRegionNum::VRAM): {
+            return true;
+        }
+        case (ARM9MemoryRegionNum::OAM): {
+            return true;
+        }
+        case (ARM9MemoryRegionNum::BIOS): {
+            return true;
         }
         default:
             return false;
