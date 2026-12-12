@@ -40,6 +40,7 @@ enum ARM7IOMemoryAddress : uint32_t {
     IME = 0x04000208,
     IE = 0x04000210,
     IF = 0x04000214,
+    POSTFLG = 0x04000300,
     IPCFIFORECV = 0x4100000,
 };
 }
@@ -80,6 +81,7 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::IME:
         case ARM7IOMemoryAddress::IE:
         case ARM7IOMemoryAddress::IF:
+        case ARM7IOMemoryAddress::POSTFLG:
         case ARM7IOMemoryAddress::IPCFIFORECV:
             return true;
         default:
@@ -172,6 +174,9 @@ uint32_t Interconnect::read32IOARM7(uint32_t addr) {
         }
         case ARM7IOMemoryAddress::IF: {
             return arm7ptr->readIF();
+        }
+        case ARM7IOMemoryAddress::POSTFLG: {
+            return arm7ptr->postBoot;
         }
         case ARM7IOMemoryAddress::IPCFIFORECV: {
             return arm7ptr->readIPCFIFORECV();
@@ -309,6 +314,12 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
         }
         case ARM7IOMemoryAddress::IF + 2: {
             return readBits(arm7ptr->readIF(), 16, 31);
+        }
+        case ARM7IOMemoryAddress::POSTFLG: {
+            return arm7ptr->postBoot;
+        }
+        case ARM7IOMemoryAddress::POSTFLG + 2: {
+            return 0;
         }
         default:
             arm7ptr->DEBUG_pauseExecution();
@@ -549,6 +560,18 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
         }
         case ARM7IOMemoryAddress::IF + 3: {
             return readBits(arm7ptr->readIF(), 24, 31);
+        }
+        case ARM7IOMemoryAddress::POSTFLG: {
+            return arm7ptr->postBoot;
+        }
+        case ARM7IOMemoryAddress::POSTFLG + 1: {
+            return 0;
+        }
+        case ARM7IOMemoryAddress::POSTFLG + 2: {
+            return 0;
+        }
+        case ARM7IOMemoryAddress::POSTFLG + 3: {
+            return 0;
         }
         default:
             arm7ptr->DEBUG_pauseExecution();

@@ -32,6 +32,11 @@ public:
      */
     virtual cycles handleSWI(uint32_t vector) = 0;
 
+    /**
+     * @brief Called after BIOS initialization to perform post-boot setup.
+     */
+    virtual void onInit() {}
+
 protected:
     ARM* cpu = nullptr;
 };
@@ -61,6 +66,10 @@ public:
     // Emulated SWI handlers.
     cycles WaitByLoop();
     cycles IntrWait();
+    cycles CpuSet();
+
+    // Overrides.
+    void onInit() override;
 };
 /**
  * @brief NDS's ARM9 BIOS emulation model.

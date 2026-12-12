@@ -17,8 +17,8 @@ std::vector<std::string> g_regNames = {"R0", "R1", "R2",  "R3",  "R4",  "R5", "R
                                        "R8", "R9", "R10", "R11", "R12", "SP", "LR", "PC"};
 // ==================================================================================================
 ARM::ARM(BIOS* d_bios) : bios(d_bios) {
-    reset();
     bios->bindCPU(this);
+    reset();
 }
 // ==================================================================================================
 ARM::~ARM() {
@@ -75,6 +75,9 @@ void ARM::reset() {
     regUND[0] = 0;
     regUND[1] = 0;
 
+    // Other regs.
+    postBoot = 0;
+
     // Control vars.
     fetchCooldown = 0;
     executeCooldown = 0;
@@ -100,6 +103,11 @@ void ARM::reset() {
     // DMA.
     dmaController.reset();
 
+    // Timers.
+    for (int i = 0; i < NUM_TIMERS_PER_CPU; i++) {
+        timers[i].reset();
+    }
+
     // CPU instruction Pipeline.
     clearInstructionPipeline();
 
@@ -108,6 +116,8 @@ void ARM::reset() {
 
     setProcessorState(ProcessorStates::Running);
     setProcessorMode(ProcessorModes::System);
+
+    if (bios != nullptr) bios->onInit();
 }
 // ==================================================================================================
 cycles ARM::execute() {
@@ -303,6 +313,13 @@ cycles ARM::fetch() {
 cycles ARM::cycle() {
     LogError("Unimplemented cycle()");
     return 0;
+}
+// ==================================================================================================
+void ARM::cyclePeripherals(cycles cyclesElapsed) {
+    progressDMA(cyclesElapsed);
+    for (int i = 0; i < NUM_TIMERS_PER_CPU; i++) {
+        timers[i].cycle(cyclesElapsed);
+    }
 }
 // ==================================================================================================
 cycles ARM::fetchAndExecute(int numExecutions) {

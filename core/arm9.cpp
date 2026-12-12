@@ -569,7 +569,7 @@ cycles ARM946ES::cycle() {
             cyclesRan = underflowSafeSubtract(targetCycle, currentCycle);
             cyclesElapsed = cyclesRan;
             // Progress any CPU attached peripheral.
-            progressDMA(cyclesElapsed);
+            cyclePeripherals(cyclesElapsed);
 
             addCyclesElapsed();
             break;
@@ -637,7 +637,7 @@ cycles ARM946ES::cycle() {
             cyclesElapsed = 1;
         }
         // Progress any CPU attached peripheral.
-        progressDMA(cyclesElapsed);
+        cyclePeripherals(cyclesElapsed);
 
         // Increment the cpu's current cycles based on the number of cycles elapsed.
         cyclesRan += cyclesElapsed;

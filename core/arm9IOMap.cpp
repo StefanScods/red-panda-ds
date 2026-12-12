@@ -42,6 +42,7 @@ enum ARM9IOMemoryAddress : uint32_t {
     IF = 0x04000214,
     EXMEMCNT = 0x04000204,
     WRAMCNT = 0x04000247,
+    POSTFLG = 0x04000300,
     IPCFIFORECV = 0x4100000,
 };
 }
@@ -83,6 +84,7 @@ bool Interconnect::isIOAddressValidARM9(uint32_t addr) {
         case ARM9IOMemoryAddress::IE:
         case ARM9IOMemoryAddress::IF:
         case ARM9IOMemoryAddress::EXMEMCNT:
+        case ARM9IOMemoryAddress::POSTFLG:
         case ARM9IOMemoryAddress::IPCFIFORECV:
             return true;
         default:
@@ -175,6 +177,9 @@ uint32_t Interconnect::read32IOARM9(uint32_t addr) {
         }
         case ARM9IOMemoryAddress::IF: {
             return arm9ptr->readIF();
+        }
+        case ARM9IOMemoryAddress::POSTFLG: {
+            return arm9ptr->postBoot;
         }
         case ARM9IOMemoryAddress::IPCFIFORECV: {
             return arm9ptr->readIPCFIFORECV();
@@ -315,6 +320,12 @@ uint16_t Interconnect::read16IOARM9(uint32_t addr) {
         }
         case ARM9IOMemoryAddress::EXMEMCNT: {
             return arm9ptr->readEXMEMCNT();
+        }
+        case ARM9IOMemoryAddress::POSTFLG: {
+            return arm9ptr->postBoot;
+        }
+        case ARM9IOMemoryAddress::POSTFLG + 2: {
+            return 0;
         }
         default:
             arm9ptr->DEBUG_pauseExecution();
@@ -558,6 +569,18 @@ uint8_t Interconnect::read8IOARM9(uint32_t addr) {
         }
         case ARM9IOMemoryAddress::WRAMCNT: {
             return arm9ptr->readWRAMCNT();
+        }
+        case ARM9IOMemoryAddress::POSTFLG: {
+            return arm9ptr->postBoot;
+        }
+        case ARM9IOMemoryAddress::POSTFLG + 1: {
+            return 0;
+        }
+        case ARM9IOMemoryAddress::POSTFLG + 2: {
+            return 0;
+        }
+        case ARM9IOMemoryAddress::POSTFLG + 3: {
+            return 0;
         }
         default:
             arm9ptr->DEBUG_pauseExecution();

@@ -228,6 +228,9 @@ protected:
     // Stack pointer maps to the 13th register.
     inline uint32_t& sp() { return *activeRegs[SP_REGISTER_NUM]; }
 
+    // Other regs.
+    uint8_t postBoot;
+
     // Keep track of the component's cycle time.
     cycles fetchCooldown = 0;
     cycles executeCooldown = 0;
@@ -357,6 +360,13 @@ public:
      * @return cycles
      */
     virtual cycles cycle();
+
+    /**
+     * @brief Cycles all peripherals (DMA, timers) attached to this CPU.
+     *
+     * @param cyclesElapsed Number of cycles to advance peripherals.
+     */
+    virtual void cyclePeripherals(cycles cyclesElapsed);
 
     /**
      * @brief Keep cycling until the next instuction is executed. Cycle behaviour may not be
