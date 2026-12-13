@@ -87,10 +87,12 @@ void CPUViewer::update() {
     cpu->readFlag(Q_BIT) ? flagQEffect->setOpacity(1) : flagQEffect->setOpacity(0.5);
 
     ui->modeVal->setText(Core::ProcessorModes::toString(cpu->getProcessorMode()));
-    ui->stateVal->setText(cpu->getThumbMode() ? "Thumb" : "ARM");
+    ui->thumbVal->setText(cpu->getThumbMode() ? "Thumb" : "ARM");
 
     ui->IRQValue->setText(cpu->readFlag(I_BIT) ? "Disabled" : "Enabled");
     ui->FIQVal->setText(cpu->readFlag(F_BIT) ? "Disabled" : "Enabled");
+
+    ui->stateVal->setText(Core::ProcessorStates::toString(cpu->getProcessorState()));
 
     // Detailed view.
     if (!detailedView) return;

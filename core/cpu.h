@@ -152,7 +152,19 @@ inline const char* toString(ProcessorModes mode) {
 
 namespace ProcessorStates {
 enum ProcessorStates : uint8_t { Running = 0, Halted, Stopped };
+inline const char* toString(ProcessorStates mode) {
+    switch (mode) {
+        case Running:
+            return "Running";
+        case Halted:
+            return "Halted";
+        case Stopped:
+            return "Stopped";
+        default:
+            return "Unknown";
+    }
 }
+}  // namespace ProcessorStates
 
 struct PipelineStage {
     uint32_t inst = NO_INSTRUCT;
