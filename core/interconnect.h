@@ -11,6 +11,7 @@ namespace Core {
 
 // Forward declarations.
 class ARM;
+class NDS_GPU;
 
 /**
  * @brief Class which implements the interface between compents within the emulator.
@@ -19,6 +20,7 @@ class Interconnect {
 private:
     ARM* arm7 = nullptr;
     ARM* arm9 = nullptr;
+    NDS_GPU* gpu = nullptr;
 
     uint8_t* mainRAM = nullptr;
     uint8_t* sharedWRAM = nullptr;
@@ -50,6 +52,12 @@ public:
      * @param cpu The ARM9 cpu to add
      */
     void bindARM9(ARM* cpu);
+    /**
+     * @brief Add the NDS gpu to the interconnect.
+     *
+     * @param d_gpu The NDS gpu to add
+     */
+    void bindGPU(NDS_GPU* d_gpu);
 
     /**
      * @brief Read 32 bits from the specified address.

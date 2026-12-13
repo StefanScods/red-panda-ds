@@ -21,10 +21,13 @@ DSEmuCore::DSEmuCore() {
     arm9 = new ARM946ES(arm9BIOS);
     bus = new Interconnect();
     ndsLCD = new NDS_LCD();
+    gpu = new NDS_GPU();
+    gpu->connectToLCD(ndsLCD);
     ndsCartridge = new NDS_Cartridge();
     bus->init();
     bus->bindARM7(arm7);
     bus->bindARM9(arm9);
+    bus->bindGPU(gpu);
     debugger.bindCore(this);
     arm7->connectToSisterCPU(arm9);
     arm9->connectToSisterCPU(arm7);
@@ -37,6 +40,7 @@ DSEmuCore::~DSEmuCore() {
     DELETE_DYNAMIC_POINTER(arm9BIOS);
     DELETE_DYNAMIC_POINTER(bus);
     DELETE_DYNAMIC_POINTER(ndsLCD);
+    DELETE_DYNAMIC_POINTER(gpu);
     DELETE_DYNAMIC_POINTER(ndsCartridge);
 }
 // ==================================================================================================
@@ -54,6 +58,7 @@ void DSEmuCore::reset() {
     arm7->reset();
     arm9->reset();
     bus->reset();
+    gpu->reset();
     debugger.changeDebugCPU(true);
 
     eventQueue = {};
@@ -155,6 +160,7 @@ cycles DSEmuCore::processNextEvent() {
         // Bools to keep track of whats driven.
         bool finishedARM9 = false;
         bool finishedARM7 = false;
+        bool finishedGPU = false;
         cycles cyclesElapsed = 0;
         cycles targetCycles = std::min(nextEvent->timestamp, currentCycle + NUM_CYCLES_PER_ADVANCE);
         switch (nextEvent->target) {
@@ -180,6 +186,11 @@ cycles DSEmuCore::processNextEvent() {
                 arm9->setTargetCycle(applyCycleRatio(targetCycles, ARM9_CYCLE_RATIO));
                 cyclesElapsed = arm9->cycle() * ARM9_CYCLE_RATIO;
                 break;
+            case EventTargetComponent::GPU:
+                finishedGPU = true;
+                gpu->setTargetCycle(applyCycleRatio(targetCycles, GPU_CYCLE_RATIO));
+                cyclesElapsed = gpu->cycle() * GPU_CYCLE_RATIO;
+                break;
 
             default:
                 LogErrorPrefixed("Unsupported event target " << nextEvent->target, "Core");
@@ -198,6 +209,10 @@ cycles DSEmuCore::processNextEvent() {
         if (!finishedARM7) {
             arm7->setTargetCycle(currentCycle / ARM7_CYCLE_RATIO);
             arm7->cycle();
+        }
+        if (!finishedGPU) {
+            gpu->setTargetCycle(currentCycle / GPU_CYCLE_RATIO);
+            gpu->cycle();
         }
         totalCycleElapsed += cyclesElapsed;
         // Hit a breakpoint -> pause the core.

@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "cpu.h"
+#include "gpu.h"
 
 // Control print statements.
 #define LOG_LEVEL 2
@@ -66,6 +67,11 @@ void Interconnect::bindARM7(ARM* cpu) {
 void Interconnect::bindARM9(ARM* cpu) {
     arm9 = cpu;
     arm9->connectToInterconnect(this);
+}
+// ==================================================================================================
+void Interconnect::bindGPU(NDS_GPU* d_gpu) {
+    gpu = d_gpu;
+    gpu->connectToInterconnect(this);
 }
 // ==================================================================================================
 uint32_t Interconnect::read32ARM7(uint32_t addr, bool forceSafe) {

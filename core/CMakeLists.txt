@@ -23,6 +23,7 @@ set(EMU_CORE_SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/arm7IOMap.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/arm9IOMap.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/cpu.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/gpu.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/debugger.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/cartridge.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/busContention.cpp

@@ -1,11 +1,11 @@
 #include "bios.h"
 
 #include "cpu.h"
+#include "memoryDefines.h"
 
 // Control print statements.
 #define LOG_LEVEL 1
 #include "logger.h"
-#include "memoryDefines.h"
 
 namespace RedPandaDS {
 namespace Core {

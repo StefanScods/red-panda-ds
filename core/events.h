@@ -14,7 +14,7 @@ namespace Core {
 class DSEmuCore;
 
 namespace EventTargetComponent {
-enum EventTargetComponent : uint8_t { AnyCPU = 0, ARM7, ARM9 };
+enum EventTargetComponent : uint8_t { AnyCPU = 0, ARM7, ARM9, GPU };
 }
 
 /**

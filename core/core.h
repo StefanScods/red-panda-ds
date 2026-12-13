@@ -11,6 +11,7 @@
 #include "debugger.h"
 #include "e2eTestHarness.h"
 #include "events.h"
+#include "gpu.h"
 #include "interconnect.h"
 #include "lcd.h"
 
@@ -19,6 +20,7 @@ namespace Core {
 
 constexpr int ARM9_CYCLE_RATIO = 1;
 constexpr int ARM7_CYCLE_RATIO = 2;
+constexpr int GPU_CYCLE_RATIO = 2;
 
 #define APPLICATION_EMU_CORE_FPS 60  // fps
 
@@ -44,6 +46,7 @@ public:
     Interconnect* getInterconnect() const { return bus; }
     ARM7TDMI* getARM7Core() const { return arm7; }
     ARM946ES* getARM9Core() const { return arm9; }
+    NDS_GPU* getNDS_GPU() const { return gpu; }
     NDS_LCD* getNDS_LCD() const { return ndsLCD; }
     NDS_Cartridge* getNDS_Cartridge() const { return ndsCartridge; }
 
@@ -174,6 +177,7 @@ private:
     ARM946ES* arm9 = nullptr;
     NDS_ARM9_BIOS* arm9BIOS = nullptr;
     NDS_LCD* ndsLCD = nullptr;
+    NDS_GPU* gpu = nullptr;
     NDS_Cartridge* ndsCartridge = nullptr;
 
     // Callbacks.
