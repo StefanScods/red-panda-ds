@@ -999,6 +999,10 @@ public:
      * @brief Debug function to dump the current CPU state.
      */
     void DEBUG_dumpCPUState();
+    /**
+     * @brief Debug function to dump the current instruction pipeline.
+     */
+    void DEBUG_dumpInstructionPipeline();
 
     // =============================================================================================
     // ARM Instruction set.

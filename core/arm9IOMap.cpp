@@ -543,6 +543,18 @@ uint8_t Interconnect::read8IOARM9(uint32_t addr) {
         case ARM9IOMemoryAddress::TM3CNT_H + 1: {
             return readBits(arm9ptr->timers[3].readCNT_H(), 8, 15);
         }
+        case ARM9IOMemoryAddress::EXMEMCNT: {
+            return readBits(arm9ptr->readEXMEMCNT(), 0, 7);
+        }
+        case ARM9IOMemoryAddress::EXMEMCNT + 1: {
+            return readBits(arm9ptr->readEXMEMCNT(), 8, 15);
+        }
+        case ARM9IOMemoryAddress::EXMEMCNT + 2: {
+            return readBits(arm9ptr->readEXMEMCNT(), 16, 23);
+        }
+        case ARM9IOMemoryAddress::EXMEMCNT + 3: {
+            return readBits(arm9ptr->readEXMEMCNT(), 24, 31);
+        }
         case ARM9IOMemoryAddress::IME: {
             return readBits(arm9ptr->readIME(), 0, 7);
         }

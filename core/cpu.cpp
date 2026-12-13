@@ -132,10 +132,6 @@ cycles ARM::ARM_execute() {
     uint8_t condition = readBits(nextInstruction, 28, 31);
     LogDebug("Executing ARM: " << PrintHex(nextInstruction) << " - "
                                << dissembleARMInstruction(nextInstruction).toString() << "...");
-    // TODO!!! Remove this if statement once the execute() is less buggy.
-    if (nextInstruction == NO_INSTRUCT) {
-        LogError("Trying to execute an empty pipeline / bubble in pipeline!");
-    }
     // Check the condition code skip opcodes which do not pass.
     if (!checkIfConditionPassed(ConditionMnemonics::ConditionMnemonics(condition))) {
         return 1;
@@ -165,18 +161,28 @@ cycles ARM::ARM_execute() {
 cycles ARM::THUMB_execute() {
     // Make space in the pipeline.
     uint32_t nextInstruction = instuctionPipeLine[0].inst;
+    uint32_t addr = instuctionPipeLine[0].addr;
     instuctionPipeLine[0] = {.inst = NO_INSTRUCT, .addr = 0};
     LogDebug("Executing THUMB: " << PrintHex(nextInstruction) << " - "
                                  << dissembleTHUMBInstruction(nextInstruction).toString() << "...");
-    // TODO!!! Remove this if statement once the execute() is less buggy.
-    if (nextInstruction == NO_INSTRUCT) {
-        LogError("Trying to execute an empty pipeline / bubble in pipeline!");
-    }
     // Catch 32-bit thumb instructions.
-    uint8_t wideEncoding = readBits(nextInstruction, 27, 31);
+    bool wideEncoding = Core::readBits(nextInstruction, 11, 15) == 0b11110;
     if (wideEncoding) {
-        return THUMB_32BitWideDecodeAndExecute(nextInstruction);
+        // Ensure the next half word is in the instruction pipeline.
+        assert(instuctionPipeLine[1].inst != NO_INSTRUCT ||
+               instuctionPipeLine[2].inst != NO_INSTRUCT);
+        cycles additionalAdvanceCycles = 1;
+        while (instuctionPipeLine[1].inst == NO_INSTRUCT) {
+            additionalAdvanceCycles += 1;
+            advanceInstructionPipeline();
+        }
+        // Pop the next instruction and combine with the initial instruction.
+        uint32_t second = instuctionPipeLine[1].inst;
+        instuctionPipeLine[1] = {.inst = NO_INSTRUCT, .addr = 0};
+        uint32_t wide = (nextInstruction << 16) | second;
+        return THUMB_32BitWideDecodeAndExecute(wide) + additionalAdvanceCycles;
     }
+
     // Decode and execute the instuction.
     uint8_t opCode = readBits(nextInstruction, 10, 15);
     // https://developer.arm.com/documentation/ddi0406/cb/Application-Level-Architecture/Thumb-Instruction-Set-Encoding/16-bit-Thumb-instruction-encoding?lang=en
@@ -594,12 +600,14 @@ void ARM::connectToSisterCPU(ARM* d_sisterCPU) {
 }
 // ==================================================================================================
 cycles ARM::ARM_UNDEFINED_INST(uint32_t instruct) {
+    DEBUG_pauseExecution();
     LogError("Unsupported ARM instuction: " << PrintHex(instruct) << PrintHex(instruct) << " at "
                                             << PrintHex(pc() - ARM_MODE_INST_SIZE * 2) << "!");
     return 1;
 }
 // ==================================================================================================
 cycles ARM::THUMB_UNDEFINED_INST(uint32_t instruct) {
+    DEBUG_pauseExecution();
     LogError("Unsupported THUMB instuction: " << PrintHex(instruct) << " at "
                                               << PrintHex(pc() - THUMB_MODE_INST_SIZE * 2) << "!");
     return 1;
@@ -727,18 +735,6 @@ void ARM::advanceInstructionPipeline() {
     instuctionPipeLine[0] = instuctionPipeLine[1];
     instuctionPipeLine[1] = instuctionPipeLine[2];
     instuctionPipeLine[2] = {.inst = NO_INSTRUCT, .addr = 0};
-    // Detect and recombine 32-bit Thumb instructions.
-    if (getThumbMode() && instuctionPipeLine[0].inst != NO_INSTRUCT &&
-        instuctionPipeLine[1].inst != NO_INSTRUCT &&
-        (readBits(instuctionPipeLine[0].inst, 29, 31) != 0b111) &&
-        (readBits(instuctionPipeLine[0].inst, 13, 15) == 0b111) &&
-        (readBits(instuctionPipeLine[0].inst, 11, 12) != 0b00)) {
-        // Combine the first and second halfwords into a 32-bit instruction.
-        instuctionPipeLine[1].inst =
-            (instuctionPipeLine[0].inst << 16) | instuctionPipeLine[1].inst;
-
-        instuctionPipeLine[0] = {.inst = NO_INSTRUCT, .addr = 0};
-    }
 }
 // ==================================================================================================
 uint32_t ARM::getAddrOfNextInstructionToExecute() const {
@@ -975,6 +971,27 @@ void ARM::DEBUG_dumpCPUState() {
     LogMsg("  CPSR: " << PrintHex(cpsr));
     LogMsg("  State: " << ProcessorModes::toString(getProcessorMode()));
     LogMsg("  Thumb Mode: " << (getThumbMode() ? "Thumb" : "ARM"));
+    LogMsg("=======================================");
+}
+// ==================================================================================================
+void ARM::DEBUG_dumpInstructionPipeline() {
+    LogMsg("=======================================");
+    LogMsg(getCPUName() << " - Instruction Pipeline:");
+    LogMsg("  0 - Instruction: " << PrintHexPadded(instuctionPipeLine[0].inst, 8)
+                                 << " / PC:" << PrintHexPadded(instuctionPipeLine[0].addr, 8)
+                                 << ((instuctionPipeLine[0].inst == NO_INSTRUCT)
+                                         ? " (No Instruction)"
+                                         : ""));
+    LogMsg("  1 - Instruction: " << PrintHexPadded(instuctionPipeLine[1].inst, 8)
+                                 << " / PC:" << PrintHexPadded(instuctionPipeLine[1].addr, 8)
+                                 << ((instuctionPipeLine[1].inst == NO_INSTRUCT)
+                                         ? " (No Instruction)"
+                                         : ""));
+    LogMsg("  2 - Instruction: " << PrintHexPadded(instuctionPipeLine[2].inst, 8)
+                                 << " / PC:" << PrintHexPadded(instuctionPipeLine[2].addr, 8)
+                                 << ((instuctionPipeLine[2].inst == NO_INSTRUCT)
+                                         ? " (No Instruction)"
+                                         : ""));
     LogMsg("=======================================");
 }
 // ==================================================================================================
