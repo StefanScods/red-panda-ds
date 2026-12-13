@@ -1,5 +1,6 @@
 #include "timer.h"
 
+#include "cpu.h"
 #include "utils.h"
 
 // Control print statements.
@@ -51,6 +52,8 @@ void Timer::increment() {
 
     // Request timer interrupt.
     if (irqEnable && cpu != nullptr) {
+        LogDebug("Timer " << timerIndex << " is requesting an interrupt!");
+        cpu->interruptRequest(TIMER_0_IRQ_ID + timerIndex);
     }
 
     // Handle cascades.

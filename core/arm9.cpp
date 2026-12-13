@@ -548,6 +548,14 @@ void ARM946ES::doDMAStep(uint32_t source, uint32_t dest, bool fullWord) {
     fullWord ? bus->write32ARM9(dest, data) : bus->write16ARM9(dest, data);
 }
 // ==================================================================================================
+uint32_t ARM946ES::getIRQVectorAddress() {
+    return co_controlReg.exceptionVectors ? 0xFFFF0018 : 0x00000018;
+}
+// ==================================================================================================
+busPayload ARM946ES::getIRQHandlerAddress() {
+    return readBus(dtcmBase + 0x3FFC, 32);
+}
+// ==================================================================================================
 cycles ARM946ES::cycle() {
     cycles cyclesRan = 0;
     justBranched = false;
@@ -563,6 +571,9 @@ cycles ARM946ES::cycle() {
 
         // Update DMA Triggers.
         handleDMATriggers();
+
+        // Handle any pending interrupts.
+        handleInterrupts();
 
         // Handle halted or stopped states.
         if (state != ProcessorStates::Running) {

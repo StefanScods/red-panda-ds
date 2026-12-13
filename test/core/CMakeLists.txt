@@ -29,6 +29,7 @@ if(NOT SKIP_TEST_ROMS)
         ${CMAKE_CURRENT_SOURCE_DIR}/e2e/common.cpp
 
         ${CMAKE_CURRENT_SOURCE_DIR}/e2e/testDMA.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/e2e/testTimer.cpp
     )
 endif()
 

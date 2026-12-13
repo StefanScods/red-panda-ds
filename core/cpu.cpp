@@ -282,10 +282,21 @@ cycles ARM::fetch() {
     if (shouldStallBeforeFetch(getActiveMemoryCheckFlags())) return 1;
     cycles cycleCount = 1;
     if (instructionQueue.empty()) {
+        cycleCount = 0;
         // Fetch the next 32 bits and increment PC.
         LogDebug("Fetching instruction at: " << PrintHex(pc()) << "...");
+
+        // Handle virtual bios executions.
+        if (bios->hasVirtualIRQHandler()) {
+            if (pc() == getIRQVectorAddress()) {
+                cycleCount += bios->enterIRQHandler();
+            } else if (pc() == bios->getAddrForReturnToIRQHandler()) {
+                cycleCount += bios->exitIRQHandler();
+            }
+        }
+
         busPayload readResult = readBus(pc(), 32, true);
-        cycleCount = readResult.numCycles;
+        cycleCount += readResult.numCycles;
         uint32_t fetchAddr = pc();
         if (getThumbMode()) {
             // Fill the instruction queue with half words.
@@ -731,7 +742,6 @@ void ARM::advanceInstructionPipeline() {
 }
 // ==================================================================================================
 uint32_t ARM::getAddrOfNextInstructionToExecute() const {
-    uint32_t instructionSize = getThumbMode() ? THUMB_MODE_INST_SIZE : ARM_MODE_INST_SIZE;
     if (instuctionPipeLine[0].inst != NO_INSTRUCT) return instuctionPipeLine[0].addr;
     if (instuctionPipeLine[1].inst != NO_INSTRUCT) return instuctionPipeLine[1].addr;
     if (instuctionPipeLine[2].inst != NO_INSTRUCT) return instuctionPipeLine[2].addr;
@@ -890,6 +900,46 @@ int64_t ARM::signedSaturatedQ(int64_t operand, uint8_t bitSize) {
     }
     // Do not clear the Q Flag.
     return operand;
+}
+// ==================================================================================================
+uint32_t ARM::getIRQVectorAddress() {
+    return 0x18;
+}
+// ==================================================================================================
+busPayload ARM::getIRQHandlerAddress() {
+    return readBus(0x0380FFFC, 32);
+}
+// ==================================================================================================
+void ARM::interruptRequest(uint32_t id) {
+    writeBit(IF, 1, id);
+}
+// ==================================================================================================
+void ARM::handleInterrupts() {
+    // Check to see if there is a valid interrupt.
+    if (IME == 0) return;
+    uint32_t interruptMasked = (IE & IF);
+    if (interruptMasked == 0) return;
+    if (readBit(cpsr, I_BIT)) return;
+    // An interrupt has been triggered and passed any masking.
+    LogDebug("An interrupt has been triggered: " << PrintHex(interruptMasked));
+
+    // Change the processor mode to IRQ and save cpsr into the new mode's spsr.
+    uint32_t oldCPSR = cpsr;
+    setProcessorMode(ProcessorModes::IRQ);
+    (*spsr) = oldCPSR;
+
+    // Save the return address.
+    writeReg(14, getAddrOfNextInstructionToExecute() + ARM_MODE_INST_SIZE);
+
+    // Disable IRQ and enter ARM state.
+    writeBit(cpsr, true, I_BIT);
+    writeBit(cpsr, false, T_BIT);
+
+    // Wake the CPU up if its halted.
+    setProcessorState(ProcessorStates::Running);
+
+    // Jump to IRQ handler.
+    branch(getIRQVectorAddress());
 }
 // ==================================================================================================
 void ARM::DEBUG_pauseExecution() {

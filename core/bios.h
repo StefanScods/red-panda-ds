@@ -37,6 +37,12 @@ public:
      */
     virtual void onInit() {}
 
+    // IRQ handlers.
+    virtual bool hasVirtualIRQHandler() { return false; }
+    virtual cycles enterIRQHandler() = 0;
+    virtual cycles exitIRQHandler() = 0;
+    virtual uint32_t getAddrForReturnToIRQHandler() = 0;
+
     // Read accessors (address starts at 0).
     virtual uint32_t read32(uint32_t address) = 0;
     virtual uint16_t read16(uint32_t address) = 0;
@@ -75,9 +81,16 @@ public:
 
     // Overrides.
     void onInit() override;
+    bool hasVirtualIRQHandler() override { return true; }
+    cycles enterIRQHandler() override;
+    cycles exitIRQHandler() override;
+    uint32_t getAddrForReturnToIRQHandler() override;
     uint32_t read32(uint32_t address) override;
     uint16_t read16(uint32_t address) override;
     uint8_t read8(uint32_t address) override;
+
+private:
+    const uint32_t BIOS_IRQ_RETURN_ADDRESS = 0xFFFFF100;
 };
 /**
  * @brief NDS's ARM9 BIOS emulation model.

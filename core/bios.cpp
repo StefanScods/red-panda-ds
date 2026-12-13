@@ -93,6 +93,54 @@ void NDS_BIOS::onInit() {
     cpu->postBoot = 1;
 }
 // ==================================================================================================
+constexpr uint8_t IRQ_SAVE_REGISTERS[] = {0, 1, 2, 3, 12, 14};
+cycles NDS_BIOS::enterIRQHandler() {
+    cycles totalCycles = 0;
+
+    // Save registers onto IRQ stack.
+    uint32_t& sp = *(cpu->activeRegs[SP_REGISTER_NUM]);
+    for (int i = std::size(IRQ_SAVE_REGISTERS) - 1; i >= 0; --i) {
+        sp -= 4;
+        uint8_t reg = IRQ_SAVE_REGISTERS[i];
+        totalCycles += cpu->writeBus(sp, cpu->readReg(reg), 32).numCycles;
+    }
+    // Follow the user IRQ handler pointer address.
+    busPayload handlerAddressPayload = cpu->getIRQHandlerAddress();
+    totalCycles += handlerAddressPayload.numCycles;
+
+    // Branch to the user IRQ handler.
+    cpu->writeReg(LR_REGISTER_NUM, getAddrForReturnToIRQHandler());
+    cpu->branch(handlerAddressPayload.data, cpu->isARM9());
+
+    return totalCycles;
+}
+// ==================================================================================================
+cycles NDS_BIOS::exitIRQHandler() {
+    cycles totalCycles = 0;
+
+    // Restore registers from the IRQ stack.
+    uint32_t& sp = *(cpu->activeRegs[SP_REGISTER_NUM]);
+    for (uint8_t reg : IRQ_SAVE_REGISTERS) {
+        busPayload read = cpu->readBus(sp, 32);
+        totalCycles += read.numCycles;
+        *(cpu->activeRegs[reg]) = read.data;
+        sp += 4;
+    }
+
+    // Return from interrupt.
+    uint32_t returnAddress = *(cpu->activeRegs[LR_REGISTER_NUM]) - 4;
+    uint32_t savedCPSR = *(cpu->spsr);
+
+    cpu->setCPSR(savedCPSR);
+    cpu->branch(returnAddress, false);
+
+    return totalCycles;
+}
+// ==================================================================================================
+uint32_t NDS_BIOS::getAddrForReturnToIRQHandler() {
+    return BIOS_IRQ_RETURN_ADDRESS;
+}
+// ==================================================================================================
 uint32_t NDS_BIOS::read32(uint32_t address) {
     return 0;
 }

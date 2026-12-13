@@ -216,6 +216,9 @@ cycles ARM7TDMI::cycle() {
         // Update DMA Triggers.
         handleDMATriggers();
 
+        // Handle any pending interrupts.
+        handleInterrupts();
+
         // Handle halted or stopped states.
         if (state != ProcessorStates::Running) {
             cyclesRan = underflowSafeSubtract(targetCycle, currentCycle);

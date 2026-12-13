@@ -7,6 +7,7 @@ namespace RedPandaDS {
 namespace Core {
 
 #define NUM_TIMERS_PER_CPU 4
+#define TIMER_0_IRQ_ID 3
 
 namespace TimerPrescalerSelection {
 enum TimerPrescalerSelection : uint16_t { Fdiv1 = 0, Fdiv64, Fdiv256, Fdiv1024 };

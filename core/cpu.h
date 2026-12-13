@@ -615,7 +615,7 @@ public:
      *
      * @param data The data to write.
      */
-    void writeIF(uint32_t data) { IF = data; }
+    void writeIF(uint32_t data) { IF &= ~data; }
     /**
      * @brief Read from the IF.
      *
@@ -952,6 +952,31 @@ public:
      * @return `int64_t`
      */
     int64_t signedSaturatedQ(int64_t operand, uint8_t bitSize);
+
+    /**
+     * @brief Gets the address the CPU branches to when an IRQ is taken.
+     *
+     * @return `uint32_t`
+     */
+    virtual uint32_t getIRQVectorAddress();
+    /**
+     * @brief Reads the user-defined IRQ handler address from memory.
+     *
+     * @return `busPayload`
+     */
+    virtual busPayload getIRQHandlerAddress();
+
+    /**
+     * @brief Raises an interrupt request for the given source.
+     *
+     * @param id Interrupt source/bit number to set in IF.
+     */
+    void interruptRequest(uint32_t id);
+
+    /**
+     * @brief Handles a pending IRQ if one is enabled and unmasked.
+     */
+    void handleInterrupts();
 
     /**
      * @brief Debug function to programmatically pause emulation execution. The pause takes effect
@@ -1504,6 +1529,8 @@ public:
     busPayload readBus(uint32_t address, uint32_t size = 32, bool codeRead = false) override;
     busPayload writeBus(uint32_t address, uint32_t data, uint32_t size = 32) override;
     void doDMAStep(uint32_t source, uint32_t dest, bool fullWord) override;
+    uint32_t getIRQVectorAddress() override;
+    busPayload getIRQHandlerAddress() override;
 };
 
 }  // namespace Core
