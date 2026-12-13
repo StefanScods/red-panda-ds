@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "gpu.h"
 #include "types.h"
 
 namespace RedPandaDS {
@@ -34,7 +35,7 @@ struct CoreEvent {
     std::function<void()> onEventFinishCallback = nullptr;
 };
 constexpr int NUM_CYCLES_PER_ADVANCE = 64;
-constexpr int NDS_ARM9_FRAME_CYCLES = 66 * 1024 * 1024 / 60;
+constexpr int NDS_ARM9_FRAME_CYCLES = 2 * CYCLES_PER_FRAME;
 /**
  * @brief Defines a standard frame event for the emulator.
  */

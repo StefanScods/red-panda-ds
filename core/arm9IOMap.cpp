@@ -1,4 +1,5 @@
 #include "cpu.h"
+#include "gpu.h"
 #include "interconnect.h"
 
 // Control print statements.
@@ -10,6 +11,7 @@ namespace Core {
 
 namespace ARM9IOMemoryAddress {
 enum ARM9IOMemoryAddress : uint32_t {
+    VCOUNT = 0x4000006,
     DMA0SAD = 0x40000B0,
     DMA0DAD = 0x40000B4,
     DMA0CNT_L = 0x40000B8,
@@ -53,6 +55,7 @@ bool Interconnect::isIOAddressValidARM9(uint32_t addr) {
     addr &= ~0x3;
     // IO memory map.
     switch (addr) {
+        case ARM9IOMemoryAddress::VCOUNT:
         case ARM9IOMemoryAddress::DMA0SAD:
         case ARM9IOMemoryAddress::DMA0DAD:
         case ARM9IOMemoryAddress::DMA0CNT_L:
@@ -198,6 +201,9 @@ uint16_t Interconnect::read16IOARM9(uint32_t addr) {
     addr &= ~0x1;
     // IO memory map.
     switch (addr) {
+        case ARM9IOMemoryAddress::VCOUNT: {
+            return gpu->readVCOUNT();
+        }
         case ARM9IOMemoryAddress::DMA0SAD: {
             return readBits(arm9ptr->readDMASourceAddress(0), 0, 15);
         }
@@ -339,6 +345,12 @@ uint8_t Interconnect::read8IOARM9(uint32_t addr) {
     ARM946ES* arm9ptr = (ARM946ES*)arm9;
     // IO memory map.
     switch (addr) {
+        case ARM9IOMemoryAddress::VCOUNT: {
+            return readBits(gpu->readVCOUNT(), 0, 7);
+        }
+        case ARM9IOMemoryAddress::VCOUNT + 1: {
+            return readBits(gpu->readVCOUNT(), 8, 15);
+        }
         case ARM9IOMemoryAddress::DMA0SAD: {
             return readBits(arm9ptr->readDMASourceAddress(0), 0, 7);
         }

@@ -1,4 +1,5 @@
 #include "cpu.h"
+#include "gpu.h"
 #include "interconnect.h"
 
 // Control print statements.
@@ -10,6 +11,7 @@ namespace Core {
 
 namespace ARM7IOMemoryAddress {
 enum ARM7IOMemoryAddress : uint32_t {
+    VCOUNT = 0x4000006,
     DMA0SAD = 0x40000B0,
     DMA0DAD = 0x40000B4,
     DMA0CNT_L = 0x40000B8,
@@ -51,6 +53,7 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
     addr &= ~0x3;
     // IO memory map.
     switch (addr) {
+        case ARM7IOMemoryAddress::VCOUNT:
         case ARM7IOMemoryAddress::IPCSYNC:
         case ARM7IOMemoryAddress::IPCFIFOCNT:
         case ARM7IOMemoryAddress::IPCFIFOSEND:
@@ -195,6 +198,9 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
     addr &= ~0x1;
     // IO memory map.
     switch (addr) {
+        case ARM7IOMemoryAddress::VCOUNT: {
+            return gpu->readVCOUNT();
+        }
         case ARM7IOMemoryAddress::DMA0SAD: {
             return readBits(arm7ptr->readDMASourceAddress(0), 0, 15);
         }
@@ -333,6 +339,12 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
     ARM7TDMI* arm7ptr = (ARM7TDMI*)arm7;
     // IO memory map.
     switch (addr) {
+        case ARM7IOMemoryAddress::VCOUNT: {
+            return readBits(gpu->readVCOUNT(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::VCOUNT + 1: {
+            return readBits(gpu->readVCOUNT(), 8, 15);
+        }
         case ARM7IOMemoryAddress::DMA0SAD: {
             return readBits(arm7ptr->readDMASourceAddress(0), 0, 7);
         }

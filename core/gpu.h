@@ -10,13 +10,35 @@ namespace Core {
 class Interconnect;
 class NDS_LCD;
 
+constexpr uint16_t CYCLES_PER_DOT = 6;
+
+constexpr uint16_t DOTS_PER_HDRAW = 256;
+constexpr uint16_t DOTS_PER_HBLANK = 99;
+constexpr uint16_t DOTS_PER_SCANLINE = DOTS_PER_HDRAW + DOTS_PER_HBLANK;
+
+constexpr uint16_t VISIBLE_SCANLINES = 192;
+constexpr uint16_t HIDDEN_SCANLINES = 71;
+constexpr uint16_t TOTAL_SCANLINES = VISIBLE_SCANLINES + HIDDEN_SCANLINES;
+
+constexpr uint32_t DOTS_PER_FRAME = TOTAL_SCANLINES * DOTS_PER_SCANLINE;
+constexpr uint32_t CYCLES_PER_FRAME = DOTS_PER_FRAME * CYCLES_PER_DOT;
+
+// ==================================================================================================
+// NDS GPU.
+// ==================================================================================================
 class NDS_GPU {
 private:
+    // Components.
     Interconnect* bus = nullptr;
     NDS_LCD* lcd = nullptr;
 
+    // Cycle trackers + main logic.
+    uint32_t currentDot = 0;
     cycles currentCycle = 0;
     cycles targetCycle = 0;
+
+    // Internal registers.
+    uint16_t VCOUNT;
 
 public:
     NDS_GPU();
@@ -56,6 +78,11 @@ public:
      * @return cycles
      */
     cycles cycle();
+
+    void renderDot();
+
+    // Internal register accessors.
+    uint16_t readVCOUNT() { return VCOUNT; }
 };
 
 }  // namespace Core
