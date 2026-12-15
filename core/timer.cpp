@@ -53,7 +53,9 @@ void Timer::increment() {
     // Request timer interrupt.
     if (irqEnable && cpu != nullptr) {
         LogDebug("Timer " << timerIndex << " is requesting an interrupt!");
-        cpu->interruptRequest(TIMER_0_IRQ_ID + timerIndex);
+        InterruptFlags::InterruptFlags irqFlag = static_cast<InterruptFlags::InterruptFlags>(
+            static_cast<uint32_t>(InterruptFlags::Timer0Overflow) + timerIndex);
+        cpu->interruptRequest(irqFlag);
     }
 
     // Handle cascades.

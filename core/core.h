@@ -11,6 +11,7 @@
 #include "debugger.h"
 #include "e2eTestHarness.h"
 #include "events.h"
+#include "firmware.h"
 #include "gpu.h"
 #include "interconnect.h"
 #include "lcd.h"
@@ -179,6 +180,7 @@ private:
     NDS_LCD* ndsLCD = nullptr;
     NDS_GPU* gpu = nullptr;
     NDS_Cartridge* ndsCartridge = nullptr;
+    NDS_Firmware* ndsFirmware = nullptr;
 
     // Callbacks.
     std::function<void()> onFrameEndCallback = nullptr;

@@ -856,8 +856,13 @@ void ARM::writeIPCFIFOSEND(uint32_t data) {
         writeBit(IPCFIFOCNT, 1, 14);
         return;
     }
+    bool wasEmpty = IPCFIFOSEND.empty();
     // Send the data.
     IPCFIFOSEND.push(data);
+    // Send interrupt if requested.
+    if (wasEmpty && readBit(*remote_IPCFIFOCNT, 10)) {
+        sisterCPU->interruptRequest(InterruptFlags::IPC_RecvFIFONotEmpty);
+    }
 }
 // ==================================================================================================
 uint32_t ARM::readIPCFIFORECV() {
@@ -874,6 +879,10 @@ uint32_t ARM::readIPCFIFORECV() {
     // Receive and pop the data from the FIFO.
     uint32_t recvData = IPCFIFORECV->front();
     IPCFIFORECV->pop();
+    // Send interrupt if requested.
+    if (IPCFIFORECV->empty() && readBit(*remote_IPCFIFOCNT, 2)) {
+        sisterCPU->interruptRequest(InterruptFlags::IPC_SendFIFOEmpty);
+    }
     return recvData;
 }
 // ==================================================================================================
@@ -906,8 +915,8 @@ busPayload ARM::getIRQHandlerAddress() {
     return readBus(0x0380FFFC, 32);
 }
 // ==================================================================================================
-void ARM::interruptRequest(uint32_t id) {
-    writeBit(IF, 1, id);
+void ARM::interruptRequest(InterruptFlags::InterruptFlags id) {
+    writeBit(IF, 1, static_cast<uint32_t>(id));
 }
 // ==================================================================================================
 void ARM::handleInterrupts() {

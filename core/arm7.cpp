@@ -8,6 +8,7 @@
 // Control print statements.
 #define LOG_LEVEL 2
 #include "logger.h"
+#include "spi.h"
 
 namespace RedPandaDS {
 namespace Core {
@@ -101,6 +102,8 @@ ARM7TDMI::~ARM7TDMI() {
 // ==================================================================================================
 void ARM7TDMI::reset() {
     ARM::reset();
+
+    spi.reset();
 
     // Inital SP values.
     reg[SP_REGISTER_NUM] = 0x0380FD80;
@@ -300,6 +303,11 @@ cycles ARM7TDMI::cycle() {
     }
 
     return cyclesRan;
+}
+// ==================================================================================================
+void ARM7TDMI::cyclePeripherals(cycles cyclesElapsed) {
+    ARM::cyclePeripherals(cyclesElapsed);
+    spi.cycle(cyclesElapsed);
 }
 // ==================================================================================================
 

@@ -22,15 +22,22 @@ DSEmuCore::DSEmuCore() {
     bus = new Interconnect();
     ndsLCD = new NDS_LCD();
     gpu = new NDS_GPU();
-    gpu->connectToLCD(ndsLCD);
     ndsCartridge = new NDS_Cartridge();
+    ndsFirmware = new NDS_Firmware();
+
+    debugger.bindCore(this);
+
     bus->init();
     bus->bindARM7(arm7);
     bus->bindARM9(arm9);
     bus->bindGPU(gpu);
-    debugger.bindCore(this);
-    arm7->connectToSisterCPU(arm9);
+
     arm9->connectToSisterCPU(arm7);
+
+    arm7->connectToSisterCPU(arm9);
+    arm7->connectSPIDevice(ndsFirmware);
+
+    gpu->connectToLCD(ndsLCD);
 }
 // ==================================================================================================
 DSEmuCore::~DSEmuCore() {
@@ -42,6 +49,7 @@ DSEmuCore::~DSEmuCore() {
     DELETE_DYNAMIC_POINTER(ndsLCD);
     DELETE_DYNAMIC_POINTER(gpu);
     DELETE_DYNAMIC_POINTER(ndsCartridge);
+    DELETE_DYNAMIC_POINTER(ndsFirmware);
 }
 // ==================================================================================================
 void DSEmuCore::init() {

@@ -2,15 +2,14 @@
  * @file arm9.cpp
  * @brief Implements ARM946ES
  */
+#include <cstring>
+
+#include "common.h"
 #include "cpu.h"
 #include "interconnect.h"
 
 // Control print statements.
 #define LOG_LEVEL 2
-#include <common.h>
-
-#include <cstring>
-
 #include "logger.h"
 
 namespace RedPandaDS {

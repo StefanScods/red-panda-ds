@@ -7,6 +7,7 @@
 
 #include "bios.h"
 #include "dma.h"
+#include "spi.h"
 #include "timer.h"
 #include "types.h"
 #include "utils.h"
@@ -170,6 +171,34 @@ struct PipelineStage {
     uint32_t inst = NO_INSTRUCT;
     uint32_t addr = 0;
 };
+
+namespace InterruptFlags {
+enum InterruptFlags : uint8_t {
+    LCD_VBlank = 0,
+    LCD_HBlank = 1,
+    LCD_VCounterMatch = 2,
+    Timer0Overflow = 3,
+    Timer1Overflow = 4,
+    Timer2Overflow = 5,
+    Timer3Overflow = 6,
+    SIO_RTC = 7,
+    DMA0 = 8,
+    DMA1 = 9,
+    DMA2 = 10,
+    DMA3 = 11,
+    Keypad = 12,
+    GBA_Slot = 13,
+    IPC_Sync = 16,
+    IPC_SendFIFOEmpty = 17,
+    IPC_RecvFIFONotEmpty = 18,
+    NDS_SlotTransferComplete = 19,
+    NDS_SlotIREQ_MC = 20,
+    GeometryFIFO = 21,
+    ScreensUnfolding = 22,
+    SPI = 23,
+    Wifi = 24,
+};
+}
 
 extern std::vector<std::string> g_regNames;
 
@@ -983,7 +1012,7 @@ public:
      *
      * @param id Interrupt source/bit number to set in IF.
      */
-    void interruptRequest(uint32_t id);
+    void interruptRequest(InterruptFlags::InterruptFlags id);
 
     /**
      * @brief Handles a pending IRQ if one is enabled and unmasked.
@@ -1277,13 +1306,30 @@ public:
  */
 class ARM7TDMI : public ARM {
 private:
+    ARM7TDMI_SPIController spi{this};
+
 public:
     ARM7TDMI(BIOS* d_bios);
     ~ARM7TDMI();
 
+    /**
+     * @brief Binds an SPI device to this CPU's SPI controller.
+     *
+     * @param device The SPI device to "connect" to.
+     */
+    void connectSPIDevice(SPIDevice* device) { spi.bindSPIDevice(device); }
+
+    // Additional reg accessors.
+    uint16_t readSPICNT() { return spi.readSPICNT(); }
+    void writeSPICNT(uint16_t data) { return spi.writeSPICNT(data); }
+
+    uint16_t readSPIDATA() { return spi.readSPIDATA(); }
+    void writeSPIDATA(uint16_t data) { return spi.writeSPIDATA(data); }
+
     // Function overrides.
     void reset() override;
     cycles cycle() override;
+    void cyclePeripherals(cycles cyclesElapsed) override;
     std::string getCPUName() override { return "ARM7TDMI"; }
     busPayload readBus(uint32_t address, uint32_t size = 32, bool codeRead = false) override;
     busPayload writeBus(uint32_t address, uint32_t data, uint32_t size = 32) override;

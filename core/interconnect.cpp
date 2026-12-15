@@ -111,7 +111,12 @@ uint32_t Interconnect::read32ARM7(uint32_t addr, bool forceSafe) {
         case (ARM7MemoryRegionNum::IO): {
             return read32IOARM7(addr);
         }
-
+        case (ARM7MemoryRegionNum::GBAROM1):
+        case (ARM7MemoryRegionNum::GBAROM2): {
+            LogDebug("GBA ROM - 32 bit read at " << hexString(addr) << ": "
+                                                 << "0xFFFFFFFFF (No Cartrige)");
+            return 0xFFFFFFFF;
+        }
         default:
             arm7->DEBUG_pauseExecution();
             LogError("Unsupported ARM7 32-bit read at " << hexString(addr));
@@ -158,6 +163,12 @@ uint16_t Interconnect::read16ARM7(uint32_t addr, bool forceSafe) {
         case (ARM7MemoryRegionNum::IO): {
             return read16IOARM7(addr);
         }
+        case (ARM7MemoryRegionNum::GBAROM1):
+        case (ARM7MemoryRegionNum::GBAROM2): {
+            LogDebug("GBA ROM - 32 bit read at " << hexString(addr) << ": "
+                                                 << "0xFFFF (No Cartrige)");
+            return 0xFFFF;
+        }
         default:
             arm7->DEBUG_pauseExecution();
             LogError("Unsupported ARM7 16-bit read at " << hexString(addr));
@@ -201,6 +212,12 @@ uint8_t Interconnect::read8ARM7(uint32_t addr, bool forceSafe) {
         }
         case (ARM7MemoryRegionNum::IO): {
             return read8IOARM7(addr);
+        }
+        case (ARM7MemoryRegionNum::GBAROM1):
+        case (ARM7MemoryRegionNum::GBAROM2): {
+            LogDebug("GBA ROM - 32 bit read at " << hexString(addr) << ": "
+                                                 << "0xFF (No Cartrige)");
+            return 0xFF;
         }
         default:
             arm7->DEBUG_pauseExecution();
@@ -787,6 +804,12 @@ bool Interconnect::isAddressValidARM7(uint32_t addr) {
         }
         case (ARM7MemoryRegionNum::IO): {
             return isIOAddressValidARM7(addr);
+        }
+        case (ARM7MemoryRegionNum::GBAROM1): {
+            return true;
+        }
+        case (ARM7MemoryRegionNum::GBAROM2): {
+            return true;
         }
         default:
             return false;

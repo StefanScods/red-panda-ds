@@ -14,19 +14,21 @@ set(EMU_CORE_SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/core.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/events.cpp
 
-   ${CMAKE_CURRENT_SOURCE_DIR}/lcd.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/arm7.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/arm9.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/bios.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/dma.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/interconnect.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/arm7IOMap.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/arm9.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/arm9IOMap.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/cpu.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/gpu.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/debugger.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/cartridge.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/bios.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/busContention.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/cartridge.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/cpu.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/debugger.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/dma.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/firmware.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/gpu.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/interconnect.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/lcd.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/spi.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/timer.cpp
 
    ${CMAKE_CURRENT_SOURCE_DIR}/armInterpreter/arm_decodeAndExecute.cpp
