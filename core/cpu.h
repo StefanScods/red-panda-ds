@@ -1407,6 +1407,106 @@ struct ARM946ES_PU_Region {
 };
 
 // ==================================================================================================
+// ARM946ES Math
+// ==================================================================================================
+class ARM9_DivisionUnit {
+public:
+    /**
+     * @brief Set all vars back to their initial value.
+     */
+    void reset();
+    /**
+     * @brief Progresses computation by the specified number of cycles.
+     *
+     * @param cyclesElapsed Number of cycles to advance computation by.
+     */
+    void cycle(cycles cyclesElapsed);
+    /**
+     * @brief Starts a new computation.
+     */
+    void startCompute();
+
+    // Accessors.
+    void writeDIVCNT(uint32_t data);
+    uint32_t readDIVCNT();
+    void writeDIV_NUMER_L(uint32_t data);
+    uint32_t readDIV_NUMER_L();
+    void writeDIV_NUMER_H(uint32_t data);
+    uint32_t readDIV_NUMER_H();
+    void writeDIV_DENOM_L(uint32_t data);
+    uint32_t readDIV_DENOM_L();
+    void writeDIV_DENOM_H(uint32_t data);
+    uint32_t readDIV_DENOM_H();
+    void writeDIV_RESULT_L(uint32_t data);
+    uint32_t readDIV_RESULT_L();
+    uint32_t readDIV_RESULT_H();
+    uint32_t readDIV_REM_RESULT_L();
+    uint32_t readDIV_REM_RESULT_H();
+
+private:
+    // DIVCNT.
+    uint8_t mode;
+    bool divByZero;
+    bool busy;
+
+    // Main Regs.
+    uint32_t DIV_NUMER_L;
+    uint32_t DIV_NUMER_H;
+    uint32_t DIV_DENOM_L;
+    uint32_t DIV_DENOM_H;
+    uint32_t DIV_RESULT_L;
+    uint32_t DIV_RESULT_H;
+    uint32_t DIV_REM_RESULT_L;
+    uint32_t DIV_REM_RESULT_H;
+
+    // Other.
+    cycles cyclesRemaining = 0;
+    int64_t numerator;
+    int64_t denominator;
+};
+
+class ARM9_SquareRootUnit {
+public:
+    /**
+     * @brief Set all vars back to their initial value.
+     */
+    void reset();
+    /**
+     * @brief Progresses computation by the specified number of cycles.
+     *
+     * @param cyclesElapsed Number of cycles to advance computation by.
+     */
+    void cycle(cycles cyclesElapsed);
+    /**
+     * @brief Starts a new computation.
+     */
+    void startCompute();
+
+    // Accessors.
+    void writeSQRTCNT(uint32_t data);
+    uint32_t readSQRTCNT();
+    uint32_t readSQRT_RESULT();
+    uint32_t readSQRT_PARAM_L();
+    void writeSQRT_PARAM_L(uint32_t data);
+    uint32_t readSQRT_PARAM_H();
+    void writeSQRT_PARAM_H(uint32_t data);
+
+private:
+    // SQRTCNT
+    uint8_t mode;
+    bool busy;
+
+    // Main Regs.
+    uint32_t SQRT_RESULT;
+    uint32_t SQRT_PARAM_L;
+    uint32_t SQRT_PARAM_H;
+
+    // Other.
+    uint64_t parameter = 0;
+    cycles cyclesRemaining = 0;
+};
+
+// ==================================================================================================
 // ARM946ES
 // ==================================================================================================
 /**
@@ -1415,10 +1515,6 @@ struct ARM946ES_PU_Region {
  */
 class ARM946ES : public ARM {
 private:
-public:
-    ARM946ES(BIOS* d_bios);
-    ~ARM946ES();
-
     // Instruciton tightly coupled memory.
     uint8_t* itcm;
     uint32_t itcmBase;
@@ -1452,6 +1548,16 @@ public:
     // DS Memory Control
     uint8_t WRAMCNT;
     uint16_t EXMEMCNT;
+
+    // Math.
+    ARM9_DivisionUnit divEngine;
+    ARM9_SquareRootUnit sqrtEngine;
+
+public:
+    ARM946ES(BIOS* d_bios);
+    ~ARM946ES();
+
+    friend class Interconnect;
 
     // Coprocessor access functions.
     busPayload readFromCP15(uint8_t Cn, uint8_t Cm, uint8_t op1, uint8_t op2);
@@ -1584,6 +1690,7 @@ public:
 
     // Function overrides.
     void reset() override;
+    void cyclePeripherals(cycles cyclesElapsed) override;
     cycles cycle() override;
     void writeDMAControl(uint32_t channel, uint32_t value, bool low) override;
     uint16_t readDMAControl(uint32_t channel, bool low) override;

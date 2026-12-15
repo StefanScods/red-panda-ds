@@ -110,8 +110,8 @@ inline T readBits(T data, uint8_t rangeStart, uint8_t rangeEnd) {
  * @param rangeStart The first bit to begin writing to (inclusive).
  * @param rangeEnd The last bit to end reading writing to (inclusive).
  */
-template <typename T = uint32_t>
-inline void writeBits(T& data, T value, uint8_t rangeStart, uint8_t rangeEnd) {
+template <typename T = uint32_t, typename V = uint32_t>
+inline void writeBits(T& data, V value, uint8_t rangeStart, uint8_t rangeEnd) {
     assert(rangeStart < rangeEnd);
     uint8_t size = rangeEnd - rangeStart + 1;
     data =
@@ -431,6 +431,29 @@ inline uint16_t getCRC16(const uint8_t* data, uint16_t size, uint32_t initialDat
         }
     }
     return crc;
+}
+
+/**
+ * @brief Returns the integer square root (floor of the square root) of the passed value.
+ *
+ * @param value Unsigned 64-bit integer to calculate the square root of.
+ *
+ * @return uint32_t
+ */
+inline static uint32_t integerSquareRoot(uint64_t value) {
+    uint64_t low = 0;
+    uint64_t high = UINT32_MAX;
+
+    while (low < high) {
+        const uint64_t mid = low + (high - low + 1) / 2;
+
+        if (mid <= value / mid)
+            low = mid;
+        else
+            high = mid - 1;
+    }
+
+    return static_cast<uint32_t>(low);
 }
 
 }  // namespace Core

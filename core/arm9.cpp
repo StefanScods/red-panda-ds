@@ -14,7 +14,196 @@
 
 namespace RedPandaDS {
 namespace Core {
+// ==================================================================================================
+// ARM946ES Math
+// ==================================================================================================
+void ARM9_DivisionUnit::reset() {
+    mode = 0;
+    divByZero = 0;
+    busy = 0;
+    DIV_NUMER_L = 0;
+    DIV_NUMER_H = 0;
+    DIV_DENOM_L = 0;
+    DIV_DENOM_H = 0;
+    DIV_RESULT_L = 0;
+    DIV_RESULT_H = 0;
+    DIV_REM_RESULT_L = 0;
+    DIV_REM_RESULT_H = 0;
+    cyclesRemaining = 0;
+    numerator = 0;
+    denominator = 0;
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::cycle(cycles cyclesElapsed) {
+    if (!busy) return;
+    // Progress workload.
+    underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
+    if (cyclesRemaining > 0) return;
+    // Data is ready compute the result.
+    busy = false;
+    int64_t quotient, remainder;
+    if (denominator == 0) {
+        divByZero = true;
+        quotient = (numerator >= 0) ? -1 : 1;
+        remainder = numerator;
+    } else {
+        divByZero = false;
+        quotient = numerator / denominator;
+        remainder = numerator % denominator;
+    }
+    DIV_RESULT_L = static_cast<uint32_t>(quotient);
+    DIV_RESULT_H = static_cast<uint32_t>(uint64_t(quotient) >> 32);
+    DIV_REM_RESULT_L = static_cast<uint32_t>(remainder);
+    DIV_REM_RESULT_H = static_cast<uint32_t>(uint64_t(remainder) >> 32);
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::startCompute() {
+    busy = true;
+    // Set up the operation + how long it will take.
+    switch (mode) {
+        case 0x0:  // signed 32-bit / signed 32-bit.
+            cyclesRemaining = 18;
+            numerator = static_cast<int32_t>(DIV_NUMER_L);
+            denominator = static_cast<int32_t>(DIV_DENOM_L);
+            break;
+        case 0x1:  // signed 64-bit / signed 32-bit.
+        case 0x3:
+            numerator = static_cast<int64_t>((uint64_t(DIV_NUMER_H) << 32) | DIV_NUMER_L);
+            denominator = static_cast<int32_t>(DIV_DENOM_L);
+            cyclesRemaining = 34;
+            break;
+        case 0x2:  // signed 64-bit / signed 64-bit.
+            cyclesRemaining = 34;
+            numerator = static_cast<int64_t>((uint64_t(DIV_NUMER_H) << 32) | DIV_NUMER_L);
+            denominator = static_cast<int64_t>((uint64_t(DIV_DENOM_H) << 32) | DIV_DENOM_L);
+            break;
+        default:
+            // Unreachable.
+            assert(0);
+    }
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::writeDIVCNT(uint32_t data) {
+    mode = readBits(data, 0, 1);
+    startCompute();
+}
+uint32_t ARM9_DivisionUnit::readDIVCNT() {
+    uint32_t result = 0;
+    writeBits(result, mode, 0, 1);
+    writeBit(result, divByZero, 14);
+    writeBit(result, busy, 15);
+    return result;
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::writeDIV_NUMER_L(uint32_t data) {
+    DIV_NUMER_L = data;
+    startCompute();
+}
+uint32_t ARM9_DivisionUnit::readDIV_NUMER_L() {
+    return DIV_NUMER_L;
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::writeDIV_NUMER_H(uint32_t data) {
+    DIV_NUMER_H = data;
+    startCompute();
+}
+uint32_t ARM9_DivisionUnit::readDIV_NUMER_H() {
+    return DIV_NUMER_H;
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::writeDIV_DENOM_L(uint32_t data) {
+    DIV_DENOM_L = data;
+    startCompute();
+}
+uint32_t ARM9_DivisionUnit::readDIV_DENOM_L() {
+    return DIV_DENOM_L;
+}
+// ==================================================================================================
+void ARM9_DivisionUnit::writeDIV_DENOM_H(uint32_t data) {
+    DIV_DENOM_H = data;
+    startCompute();
+}
+uint32_t ARM9_DivisionUnit::readDIV_DENOM_H() {
+    return DIV_DENOM_H;
+}
+// ==================================================================================================
+uint32_t ARM9_DivisionUnit::readDIV_RESULT_L() {
+    return DIV_RESULT_L;
+}
+// ==================================================================================================
+uint32_t ARM9_DivisionUnit::readDIV_RESULT_H() {
+    return DIV_RESULT_H;
+}
+// ==================================================================================================
+uint32_t ARM9_DivisionUnit::readDIV_REM_RESULT_L() {
+    return DIV_REM_RESULT_L;
+}
+// ==================================================================================================
+uint32_t ARM9_DivisionUnit::readDIV_REM_RESULT_H() {
+    return DIV_REM_RESULT_H;
+}
+// ==================================================================================================
+void ARM9_SquareRootUnit::reset() {
+    mode = 0;
+    busy = 0;
 
+    SQRT_RESULT = 0;
+    SQRT_PARAM_L = 0;
+    SQRT_PARAM_H = 0;
+
+    parameter = 0;
+    cyclesRemaining = 0;
+}
+// ==================================================================================================
+void ARM9_SquareRootUnit::cycle(cycles cyclesElapsed) {
+    if (!busy) return;
+    // Progress workload.
+    underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
+    if (cyclesRemaining > 0) return;
+    // Data is ready, compute the result.
+    busy = false;
+    SQRT_RESULT = integerSquareRoot(parameter);
+}
+// ==================================================================================================
+void ARM9_SquareRootUnit::startCompute() {
+    busy = true;
+    cyclesRemaining = 13;
+    // Set up the input.
+    parameter = (mode == 0) ? SQRT_PARAM_L : (uint64_t(SQRT_PARAM_H) << 32) | SQRT_PARAM_L;
+}
+// ==================================================================================================
+void ARM9_SquareRootUnit::writeSQRTCNT(uint32_t data) {
+    mode = readBits(data, 0, 0);
+    startCompute();
+}
+uint32_t ARM9_SquareRootUnit::readSQRTCNT() {
+    uint32_t result = 0;
+    writeBit(result, mode, 0);
+    writeBit(result, busy, 15);
+    return result;
+}
+// ==================================================================================================
+uint32_t ARM9_SquareRootUnit::readSQRT_RESULT() {
+    return SQRT_RESULT;
+}
+// ==================================================================================================
+uint32_t ARM9_SquareRootUnit::readSQRT_PARAM_L() {
+    return SQRT_PARAM_L;
+}
+void ARM9_SquareRootUnit::writeSQRT_PARAM_L(uint32_t data) {
+    SQRT_PARAM_L = data;
+    startCompute();
+}
+// ==================================================================================================
+uint32_t ARM9_SquareRootUnit::readSQRT_PARAM_H() {
+    return SQRT_PARAM_H;
+}
+void ARM9_SquareRootUnit::writeSQRT_PARAM_H(uint32_t data) {
+    SQRT_PARAM_H = data;
+    startCompute();
+}
+// ==================================================================================================
+// ARM946ES
 // ==================================================================================================
 ARM946ES::ARM946ES(BIOS* d_bios) : ARM(d_bios) {
     arm9 = true;
@@ -370,6 +559,10 @@ void ARM946ES::reset() {
         writeToPURegionControl(false, i, 0);
     }
 
+    // Math.
+    divEngine.reset();
+    sqrtEngine.reset();
+
     // CPU Constants.
     co_mainIdReg = 0x41059461;
     co_cacheTypeAndSize = 0x0F0D2112;
@@ -385,6 +578,12 @@ void ARM946ES::reset() {
     co_puInstructionAccessPermissions = 0;
     co_puDataUnifiedExtendedAccessPermissions = 0;
     co_puInstructionExtendedAccessPermissions = 0;
+}
+// ==================================================================================================
+void ARM946ES::cyclePeripherals(cycles cyclesElapsed) {
+    ARM::cyclePeripherals(cyclesElapsed);
+    divEngine.cycle(cyclesElapsed);
+    sqrtEngine.cycle(cyclesElapsed);
 }
 // ==================================================================================================
 busPayload ARM946ES::readBus(uint32_t address, uint32_t size, bool codeRead) {
