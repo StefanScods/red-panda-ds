@@ -237,9 +237,7 @@ cycles ARM7TDMI::cycle() {
         justBranched = false;
 
         // Advance instuction pipeline.
-        if (instuctionPipeLine[0].inst == NO_INSTRUCT) {
-            advanceInstructionPipeline();
-        }
+        advanceInstructionPipeline();
 
         // Check if we hit a break point.
         if (instuctionPipeLine[0].inst != NO_INSTRUCT && !justHitBreakpoint &&
@@ -252,9 +250,7 @@ cycles ARM7TDMI::cycle() {
         justHitBreakpoint = false;
 
         // Execute Stage.
-        if (executeCooldown == 0 && instuctionPipeLine[0].inst != NO_INSTRUCT &&
-            (instuctionPipeLine[1].inst != NO_INSTRUCT ||
-             instuctionPipeLine[2].inst != NO_INSTRUCT)) {
+        if (shouldExecute()) {
             // Determine if we should stall this cycle.
             bool shouldStall = false;
             MemoryAccessCheck::MemoryAccessCheck activeMemoryChecks = getActiveMemoryCheckFlags();

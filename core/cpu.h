@@ -366,6 +366,13 @@ public:
     virtual void reset();
 
     /**
+     * @brief True if the CPU is in a state where it can safely execute.
+     *
+     * @return bool
+     */
+    bool shouldExecute() const;
+
+    /**
      * @brief Execute the instruction at instuctionPipeLine[0]. This clears instuctionPipeLine[0].
      *  Returns the number of cycles the execution took.
      *

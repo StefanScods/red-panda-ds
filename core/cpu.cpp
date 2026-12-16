@@ -120,6 +120,13 @@ void ARM::reset() {
     if (bios != nullptr) bios->onInit();
 }
 // ==================================================================================================
+bool ARM::shouldExecute() const {
+    return executeCooldown == 0 && instuctionPipeLine[0].inst != NO_INSTRUCT &&
+           (readReg(PC_REGISTER_NUM) ==
+            instuctionPipeLine[0].addr +
+                (getThumbMode() ? THUMB_MODE_INST_SIZE : ARM_MODE_INST_SIZE) * 2);
+}
+// ==================================================================================================
 cycles ARM::execute() {
     LogDebug("Executing in " << (getThumbMode() ? "THUMB" : "ARM") << " mode!");
     return getThumbMode() ? THUMB_execute() : ARM_execute();
@@ -161,26 +168,20 @@ cycles ARM::ARM_execute() {
 cycles ARM::THUMB_execute() {
     // Make space in the pipeline.
     uint32_t nextInstruction = instuctionPipeLine[0].inst;
-    uint32_t addr = instuctionPipeLine[0].addr;
+    bool wideEncoding = Core::readBits(nextInstruction, 11, 15) == 0b11110;
+    if (wideEncoding && instuctionPipeLine[1].inst == NO_INSTRUCT) {
+        return 1;
+    }
     instuctionPipeLine[0] = {.inst = NO_INSTRUCT, .addr = 0};
     LogDebug("Executing THUMB: " << PrintHex(nextInstruction) << " - "
                                  << dissembleTHUMBInstruction(nextInstruction).toString() << "...");
     // Catch 32-bit thumb instructions.
-    bool wideEncoding = Core::readBits(nextInstruction, 11, 15) == 0b11110;
     if (wideEncoding) {
-        // Ensure the next half word is in the instruction pipeline.
-        assert(instuctionPipeLine[1].inst != NO_INSTRUCT ||
-               instuctionPipeLine[2].inst != NO_INSTRUCT);
-        cycles additionalAdvanceCycles = 1;
-        while (instuctionPipeLine[1].inst == NO_INSTRUCT) {
-            additionalAdvanceCycles += 1;
-            advanceInstructionPipeline();
-        }
         // Pop the next instruction and combine with the initial instruction.
         uint32_t second = instuctionPipeLine[1].inst;
         instuctionPipeLine[1] = {.inst = NO_INSTRUCT, .addr = 0};
         uint32_t wide = (nextInstruction << 16) | second;
-        return THUMB_32BitWideDecodeAndExecute(wide) + additionalAdvanceCycles;
+        return THUMB_32BitWideDecodeAndExecute(wide) + 1;
     }
 
     // Decode and execute the instuction.
@@ -345,7 +346,7 @@ cycles ARM::fetchAndExecute(int numExecutions) {
         justBranched = false;
         advanceInstructionPipeline();
         cycles exeCycles = 0;
-        if (instuctionPipeLine[0].inst != NO_INSTRUCT) {
+        if (shouldExecute()) {
             exeCycles = execute();
             numExecutions--;
         }
@@ -732,9 +733,14 @@ void ARM::clearInstructionPipeline() {
 // ==================================================================================================
 void ARM::advanceInstructionPipeline() {
     // Move pipeline.
-    instuctionPipeLine[0] = instuctionPipeLine[1];
-    instuctionPipeLine[1] = instuctionPipeLine[2];
-    instuctionPipeLine[2] = {.inst = NO_INSTRUCT, .addr = 0};
+    if (instuctionPipeLine[0].inst == NO_INSTRUCT) {
+        instuctionPipeLine[0] = instuctionPipeLine[1];
+        instuctionPipeLine[1] = {.inst = NO_INSTRUCT, .addr = 0};
+    }
+    if (instuctionPipeLine[1].inst == NO_INSTRUCT) {
+        instuctionPipeLine[1] = instuctionPipeLine[2];
+        instuctionPipeLine[2] = {.inst = NO_INSTRUCT, .addr = 0};
+    }
 }
 // ==================================================================================================
 uint32_t ARM::getAddrOfNextInstructionToExecute() const {

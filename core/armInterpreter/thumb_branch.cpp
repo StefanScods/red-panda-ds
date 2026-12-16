@@ -57,8 +57,8 @@ cycles ARM::THUMB_BLX_REG(uint32_t instruct) {
                // trigger one non-sequential + a sequential code read on the following fetches.
 }
 cycles ARM::THUMB_BLX_IMM(uint32_t instruct) {
-    uint32_t pcVal = pc() - 2;  // PC calculation is off. Easier to fix here than fix emu.
-    lr() = pcVal - 2 | 0b1;     // Point to the previous instruction in thumb mode.
+    uint32_t pcVal = pc();
+    lr() = pcVal - 2 | 0b1;  // Point to the previous instruction in thumb mode.
     bool S = readBit(instruct, 26);
     bool I1 = !(readBit(instruct, 13) ^ S);
     bool I2 = !(readBit(instruct, 11) ^ S);
