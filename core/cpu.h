@@ -986,8 +986,9 @@ public:
      * @brief Call after updating an arbitrary reg to ensure writes to PC are handled correctly.
      *
      * @param destReg The register being updated. No op if dest register is not the PC.
+     * @param setFlags True if this op updates the flags. Used to update spsr when active.
      */
-    void fixupIfTargetingPC(uint32_t destReg);
+    void fixupIfTargetingPC(uint32_t destReg, bool setFlags);
 
     /**
      * @brief Check if the passed operand saturates the given bitwidth. If saturated, returns the

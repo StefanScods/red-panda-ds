@@ -30,7 +30,7 @@ cycles ARM::ARM_STR(uint32_t srcReg, uint32_t baseReg, uint32_t offset, bool pre
     busPayload payload = writeBus(targetAddress, *activeRegs[srcReg], 32);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) payload.numCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -57,7 +57,7 @@ cycles ARM::ARM_STRB(uint32_t srcReg, uint32_t baseReg, uint32_t offset, bool pr
     busPayload payload = writeBus(targetAddress, *activeRegs[srcReg], 8);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24];
@@ -86,12 +86,12 @@ cycles ARM::ARM_LDR(uint32_t desReg, uint32_t baseReg, uint32_t offset, bool pre
     busPayload payload = readBus(targetAddress, 32);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24] + 1;
     *activeRegs[desReg] = payload.data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     return payload.numCycles;
 }
 // ==================================================================================================
@@ -116,12 +116,12 @@ cycles ARM::ARM_LDRB(uint32_t desReg, uint32_t baseReg, uint32_t offset, bool pr
     busPayload payload = readBus(targetAddress, 8);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24] + 1;
     *activeRegs[desReg] = payload.data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     return payload.numCycles;
 }
 // ==================================================================================================
@@ -171,7 +171,7 @@ cycles ARM::ARM_STMI(uint32_t baseReg, uint32_t registerList, bool pre, bool wba
     }
     if (wback) {
         *activeRegs[baseReg] = baseAddress + (4 * numStores);
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -212,7 +212,7 @@ cycles ARM::ARM_STMD(uint32_t baseReg, uint32_t registerList, bool pre, bool wba
     }
     if (wback) {
         *activeRegs[baseReg] = baseAddress - (4 * numStores);
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -293,7 +293,7 @@ cycles ARM::ARM_LDMI(uint32_t baseReg, uint32_t registerList, bool pre, bool wba
     }
     if (wback) {
         *activeRegs[baseReg] = baseAddress + (4 * numLoads);
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -343,7 +343,7 @@ cycles ARM::ARM_LDMD(uint32_t baseReg, uint32_t registerList, bool pre, bool wba
     }
     if (wback) {
         *activeRegs[baseReg] = baseAddress - (4 * numLoads);
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -386,7 +386,7 @@ cycles ARM::ARM_LDM_USER_REG(uint32_t instruct) {
     if (writeback) {
         *activeRegs[Rn] =
             increment ? (baseAddress + (4 * numLoads)) : (baseAddress - (4 * numLoads));
-        fixupIfTargetingPC(Rn);
+        fixupIfTargetingPC(Rn, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -429,7 +429,7 @@ cycles ARM::ARM_STRH(uint32_t srcReg, uint32_t baseReg, uint32_t offset, bool pr
     busPayload payload = writeBus(targetAddress, *activeRegs[srcReg], 16);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24];
@@ -473,7 +473,7 @@ cycles ARM::ARM_STRD(uint32_t srcReg1, uint32_t srcReg2, uint32_t baseReg, uint3
     busPayload payload2 = writeBus(targetAddress + 4, *activeRegs[srcReg2], 32);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     cycles totalCycles = payload1.numCycles + payload2.numCycles;
     // Add an additional 1N cycle for arm7.
@@ -518,10 +518,10 @@ cycles ARM::ARM_LDRH(uint32_t desReg, uint32_t baseReg, uint32_t offset, bool pr
     busPayload payload = readBus(targetAddress, 16);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     *activeRegs[desReg] = payload.data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N cycle for arm7.
     if (!arm9) payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24];
     return payload.numCycles;
@@ -565,12 +565,12 @@ cycles ARM::ARM_LDRD(uint32_t desReg1, uint32_t desReg2, uint32_t baseReg, uint3
     busPayload payload2 = readBus(targetAddress + 4, 32);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     *activeRegs[desReg1] = payload1.data;
-    fixupIfTargetingPC(desReg1);
+    fixupIfTargetingPC(desReg1, false);
     *activeRegs[desReg2] = payload2.data;
-    fixupIfTargetingPC(desReg2);
+    fixupIfTargetingPC(desReg2, false);
     cycles totalCycles = payload1.numCycles + payload2.numCycles;
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24];
@@ -614,11 +614,11 @@ cycles ARM::ARM_LDRSB(uint32_t desReg, uint32_t baseReg, uint32_t offset, bool p
     busPayload payload = readBus(targetAddress, 8);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     uint32_t data = payload.data | (readBit(payload.data, 7) ? 0xFFFFFF00 : 0x0);
     *activeRegs[desReg] = data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N cycle for arm7.
     if (!arm9) payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24];
     return payload.numCycles;
@@ -661,11 +661,11 @@ cycles ARM::ARM_LDRSH(uint32_t desReg, uint32_t baseReg, uint32_t offset, bool p
     busPayload payload = readBus(targetAddress, 16);
     if (wback) {
         *activeRegs[baseReg] = offset_address;
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     uint32_t data = payload.data | (readBit(payload.data, 15) ? 0xFFFF0000 : 0x0);
     *activeRegs[desReg] = data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N cycle for arm7.
     if (!arm9) payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24];
     return payload.numCycles;

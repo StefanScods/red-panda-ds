@@ -61,7 +61,7 @@ cycles ARM::THUMB_LDR(uint32_t desReg, uint32_t baseReg, uint32_t offset) {
     uint32_t targetAddress = address + offset;
     busPayload payload = readBus(targetAddress, 32);
     *activeRegs[desReg] = payload.data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial32BitAccessTimings[(targetAddress) >> 24] + 1;
     return payload.numCycles;
@@ -75,7 +75,7 @@ cycles ARM::THUMB_LDRH(uint32_t desReg, uint32_t baseReg, uint32_t offset) {
     uint32_t targetAddress = address + offset;
     busPayload payload = readBus(targetAddress, 16);
     *activeRegs[desReg] = payload.data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24] + 1;
     return payload.numCycles;
@@ -89,7 +89,7 @@ cycles ARM::THUMB_LDRB(uint32_t desReg, uint32_t baseReg, uint32_t offset) {
     uint32_t targetAddress = address + offset;
     busPayload payload = readBus(targetAddress, 8);
     *activeRegs[desReg] = payload.data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24] + 1;
     return payload.numCycles;
@@ -103,7 +103,7 @@ cycles ARM::THUMB_LDRSH(uint32_t desReg, uint32_t baseReg, uint32_t offset) {
     busPayload payload = readBus(targetAddress, 16);
     uint32_t data = payload.data | (readBit(payload.data, 15) ? 0xFFFF0000 : 0x0);
     *activeRegs[desReg] = data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24] + 1;
     return payload.numCycles;
@@ -117,7 +117,7 @@ cycles ARM::THUMB_LDRSB(uint32_t desReg, uint32_t baseReg, uint32_t offset) {
     busPayload payload = readBus(targetAddress, 8);
     uint32_t data = payload.data | (readBit(payload.data, 7) ? 0xFFFFFF00 : 0x0);
     *activeRegs[desReg] = data;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, false);
     // Add an additional 1N + 1I cycles
     payload.numCycles += data_nonSequencial16BitAccessTimings[(targetAddress) >> 24] + 1;
     return payload.numCycles;
@@ -155,7 +155,7 @@ cycles ARM::THUMB_STM(uint32_t instruct) {
     }
     // Write back the new address.
     *activeRegs[baseReg] = baseAddress + (4 * numStores);
-    fixupIfTargetingPC(baseReg);
+    fixupIfTargetingPC(baseReg, false);
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(baseAddress) >> 24];
     return totalCycles;
@@ -181,7 +181,7 @@ cycles ARM::THUMB_LDM(uint32_t instruct) {
         busPayload payload = readBus(targetAddress, 32);
         totalCycles += payload.numCycles;
         *activeRegs[i] = payload.data;
-        fixupIfTargetingPC(i);
+        fixupIfTargetingPC(i, false);
         // Increment the load address.
         targetAddress += 4;
         numLoads++;
@@ -189,7 +189,7 @@ cycles ARM::THUMB_LDM(uint32_t instruct) {
     if (!readBit(registerList, baseReg)) {
         // Write back the new address.
         *activeRegs[baseReg] = baseAddress + (4 * numLoads);
-        fixupIfTargetingPC(baseReg);
+        fixupIfTargetingPC(baseReg, false);
     }
     // Add an additional 1N cycle for arm7.
     if (!arm9) totalCycles += data_nonSequencial32BitAccessTimings[(baseAddress) >> 24];
@@ -248,7 +248,7 @@ cycles ARM::THUMB_POP(uint32_t instruct) {
         busPayload payload = readBus(targetAddress, 32);
         totalCycles += payload.numCycles;
         *activeRegs[i] = payload.data;
-        fixupIfTargetingPC(i);
+        fixupIfTargetingPC(i, false);
         // Increment the load address.
         targetAddress += 4;
         numLoads++;

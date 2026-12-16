@@ -46,7 +46,7 @@ cycles ARM::THUMB_MOV(uint32_t desReg, uint32_t srcValue, bool carry, bool setFl
         setFlag(C_FLAG, carry);
     }
     *activeRegs[desReg] = srcValue;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, setFlags);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -62,7 +62,7 @@ cycles ARM::THUMB_AND_REG(uint32_t instruct) {
     setFlag(Z_FLAG, result == 0);
     // Carry is unchanged.
     *activeRegs[Rdn] = result;
-    fixupIfTargetingPC(Rdn);
+    fixupIfTargetingPC(Rdn, true);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -78,7 +78,7 @@ cycles ARM::THUMB_EOR_REG(uint32_t instruct) {
     setFlag(Z_FLAG, result == 0);
     // Carry is unchanged.
     *activeRegs[Rdn] = result;
-    fixupIfTargetingPC(Rdn);
+    fixupIfTargetingPC(Rdn, true);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -110,7 +110,7 @@ cycles ARM::THUMB_LSL(uint32_t desReg, uint32_t operand, uint8_t amount, bool ca
     setFlag(C_FLAG, result.data_bool);
 
     *activeRegs[desReg] = result.data_u32;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, true);
 
     return 1;  // One I cycle.
 }
@@ -143,7 +143,7 @@ cycles ARM::THUMB_LSR(uint32_t desReg, uint32_t operand, uint8_t amount, bool ca
     setFlag(C_FLAG, result.data_bool);
 
     *activeRegs[desReg] = result.data_u32;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, true);
 
     return 1;  // One I cycle.
 }
@@ -175,7 +175,7 @@ cycles ARM::THUMB_ASR(uint32_t desReg, uint32_t operand, uint8_t amount, bool ca
     setFlag(C_FLAG, result.data_bool);
 
     *activeRegs[desReg] = result.data_u32;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, true);
 
     return 1;  // One I cycle.
 }
@@ -244,7 +244,7 @@ cycles ARM::THUMB_ADD(uint32_t desReg, uint32_t opp1, uint32_t opp2, bool carry,
     }
 
     *activeRegs[desReg] = result.data_u32;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, setFlags);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -307,7 +307,7 @@ cycles ARM::THUMB_SUB(uint32_t desReg, uint32_t opp1, uint32_t opp2, bool carry,
     setFlag(V_FLAG, result.overflow);
 
     *activeRegs[desReg] = result.data_u32;
-    fixupIfTargetingPC(desReg);
+    fixupIfTargetingPC(desReg, setFlags);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -328,7 +328,7 @@ cycles ARM::THUMB_ROR_REG(uint32_t instruct) {
     setFlag(C_FLAG, result.data_bool);
 
     *activeRegs[Rdn] = result.data_u32;
-    fixupIfTargetingPC(Rdn);
+    fixupIfTargetingPC(Rdn, true);
 
     return 1;  // One I cycle.
 }
@@ -365,7 +365,7 @@ cycles ARM::THUMB_RSB_REG(uint32_t instruct) {
     setFlag(V_FLAG, result.overflow);
 
     *activeRegs[Rd] = result.data_u32;
-    fixupIfTargetingPC(Rd);
+    fixupIfTargetingPC(Rd, true);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -434,7 +434,7 @@ cycles ARM::THUMB_ORR_REG(uint32_t instruct) {
     setFlag(Z_FLAG, result == 0);
     // Carry is unchanged.
     *activeRegs[Rdn] = result;
-    fixupIfTargetingPC(Rdn);
+    fixupIfTargetingPC(Rdn, true);
     return 1;  // One I cycle.
 }
 // ==================================================================================================
@@ -454,7 +454,7 @@ cycles ARM::THUMB_MUL(uint32_t instruct) {
     setFlag(Z_FLAG, result == 0);
 
     *activeRegs[Rdm] = result;
-    fixupIfTargetingPC(Rdm);
+    fixupIfTargetingPC(Rdm, true);
 
     cycles numCycles = 1;
     // On ARM7, the number of cycles depends on operand2.
@@ -486,7 +486,7 @@ cycles ARM::THUMB_BIC_REG(uint32_t instruct) {
     // Carry is unchanged.
 
     *activeRegs[Rdn] = result;
-    fixupIfTargetingPC(Rdn);
+    fixupIfTargetingPC(Rdn, true);
 
     return 1;  // One I cycle.
 }
@@ -505,7 +505,7 @@ cycles ARM::THUMB_MVN_REG(uint32_t instruct) {
     // Carry is unchanged.
 
     *activeRegs[Rd] = result;
-    fixupIfTargetingPC(Rd);
+    fixupIfTargetingPC(Rd, true);
 
     return 1;  // One I cycle.
 }
@@ -519,7 +519,7 @@ cycles ARM::THUMB_ADR(uint32_t instruct) {
     uint32_t imm8 = readBits(instruct, 0, 7);
     uint32_t result = pc() + (imm8 << 2);
     *activeRegs[Rd] = result;
-    fixupIfTargetingPC(Rd);
+    fixupIfTargetingPC(Rd, false);
     return 1;  // One I cycle.
 }
 // ==================================================================================================

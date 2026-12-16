@@ -672,7 +672,7 @@ void ARM::handleProcessorModeChange() {
             activeRegs[11] = &reg[11];
             activeRegs[12] = &reg[12];
             activeRegs[13] = &regSVC[0];
-            activeRegs[14] = &regSVC[0];
+            activeRegs[14] = &regSVC[1];
             break;
         }
         case ProcessorModes::Abort: {
@@ -892,8 +892,11 @@ uint32_t ARM::readIPCFIFORECV() {
     return recvData;
 }
 // ==================================================================================================
-void ARM::fixupIfTargetingPC(uint32_t destReg) {
+void ARM::fixupIfTargetingPC(uint32_t destReg, bool setFlags) {
     if (destReg != PC_REGISTER_NUM) return;
+    if (setFlags && spsr) {
+        setCPSR(*spsr);  // restores mode, flags, I/F and T
+    }
     branch(pc());
 }
 // ==================================================================================================
