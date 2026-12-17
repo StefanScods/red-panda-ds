@@ -14,6 +14,51 @@ namespace RedPandaDS {
 namespace Core {
 
 // ==================================================================================================
+// ARM7TDMI Peripherals
+// ==================================================================================================
+void ARM7TDMI_RCNT::reset() {
+    mode = 0;
+    siIRQEnable = 0;
+    soDirection = 0;
+    siDirection = 0;
+    sdDirection = 0;
+    scDirection = 0;
+    soData = 0;
+    siData = 0;
+    sdData = 0;
+    scData = 0;
+}
+// ==================================================================================================
+uint16_t ARM7TDMI_RCNT::read() const {
+    uint16_t result = 0;
+    writeBits(result, mode, 14, 15);
+    writeBit(result, siIRQEnable, 8);
+    writeBit(result, soDirection, 7);
+    writeBit(result, siDirection, 6);
+    writeBit(result, sdDirection, 5);
+    writeBit(result, scDirection, 4);
+    writeBit(result, soData, 3);
+    writeBit(result, siData, 2);
+    writeBit(result, sdData, 1);
+    writeBit(result, scData, 0);
+    return result;
+}
+// ==================================================================================================
+void ARM7TDMI_RCNT::write(uint16_t data) {
+    mode = readBits(data, 14, 15);
+    siIRQEnable = readBit(data, 8);
+    soDirection = readBit(data, 7);
+    siDirection = readBit(data, 6);
+    sdDirection = readBit(data, 5);
+    scDirection = readBit(data, 4);
+    soData = readBit(data, 3);
+    siData = readBit(data, 2);
+    sdData = readBit(data, 1);
+    scData = readBit(data, 0);
+}
+// ==================================================================================================
+// ARM7TDMI
+// ==================================================================================================
 ARM7TDMI::ARM7TDMI(BIOS* d_bios) : ARM(d_bios) {
     arm9 = false;
     // Inital SP values.
@@ -105,6 +150,7 @@ void ARM7TDMI::reset() {
 
     spi.reset();
     sound.reset();
+    RCNT.reset();
 
     // Inital SP values.
     reg[SP_REGISTER_NUM] = 0x0380FD80;

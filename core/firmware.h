@@ -17,6 +17,8 @@ constexpr uint32_t USER_SETTINGS_LOCATION = 0x3FE00;
 constexpr uint32_t USER_SETTINGS_LOCATION_L = (USER_SETTINGS_LOCATION / 8) & 0xFF;
 constexpr uint32_t USER_SETTINGS_LOCATION_H = ((USER_SETTINGS_LOCATION / 8) >> 8) & 0xFF;
 
+constexpr uint8_t DEFAULT_WIFI_MAC_ADDRESS[6] = {0x00, 0xAB, 0xCD, 0x12, 0x34, 0x56};
+
 // User Settings layout.
 constexpr uint32_t FIRMWARE_USER_SETTINGS_SIZE = 0x100;
 constexpr uint32_t FIRMWARE_USER_SETTINGS_NICKNAME_LENGTH = 20;
@@ -97,6 +99,15 @@ public:
      * @return `uint8_t`
      */
     uint8_t read_header(uint32_t address);
+
+    /**
+     * @brief Reads a byte from the WiFi calibration memory.
+     *
+     * @param address Address to read from.
+     *
+     * @return `uint8_t`
+     */
+    uint8_t read_wifiCalibration(uint32_t address);
 
     /**
      * @brief Reads a byte from the user settings memory.

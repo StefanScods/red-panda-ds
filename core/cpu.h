@@ -1307,6 +1307,34 @@ public:
     cycles THUMB_SVC(uint32_t instruct);
 };
 // ==================================================================================================
+// ARM7TDMI Peripherals
+// ==================================================================================================
+class ARM7TDMI_RCNT {
+private:
+    uint8_t mode;
+    bool siIRQEnable;
+    bool soDirection;
+    bool siDirection;
+    bool sdDirection;
+    bool scDirection;
+    bool soData;
+    bool siData;
+    bool sdData;
+    bool scData;
+
+public:
+    /**
+     * @brief Set all vars back to their initial value.
+     */
+    void reset();
+
+    // Accessors.
+    uint16_t read() const;
+    void write(uint16_t data);
+
+    friend class ARM7TDMI;
+};
+// ==================================================================================================
 // ARM7TDMI
 // ==================================================================================================
 /**
@@ -1317,6 +1345,7 @@ class ARM7TDMI : public ARM {
 private:
     ARM7TDMI_SPIController spi{this};
     ARM7TDMI_SoundSubsystem sound;
+    ARM7TDMI_RCNT RCNT;
 
 public:
     ARM7TDMI(BIOS* d_bios);
@@ -1333,10 +1362,11 @@ public:
 
     // Additional reg accessors.
     uint16_t readSPICNT() { return spi.readSPICNT(); }
-    void writeSPICNT(uint16_t data) { return spi.writeSPICNT(data); }
-
+    void writeSPICNT(uint16_t data) { spi.writeSPICNT(data); }
     uint16_t readSPIDATA() { return spi.readSPIDATA(); }
-    void writeSPIDATA(uint16_t data) { return spi.writeSPIDATA(data); }
+    void writeSPIDATA(uint16_t data) { spi.writeSPIDATA(data); }
+    uint16_t readRCNT() { return RCNT.read(); }
+    void writeRCNT(uint16_t data) { RCNT.write(data); }
 
     // Function overrides.
     void reset() override;

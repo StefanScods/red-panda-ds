@@ -93,6 +93,7 @@ void NDS_Firmware::endTransaction() {
 uint8_t NDS_Firmware::read(uint32_t address) {
     LogDebug("NDS Firmware Read: " << PrintHex(address));
     if (address >= 0x000000 && address <= 0x000029) return read_header(address);
+    if (address >= 0x00002A && address <= 0x0001FF) return read_wifiCalibration(address);
     if (address >= 0x03FE00 && address <= 0x03FFFF) return read_user(address);
 
     LogError("Unsupportred NDS Firmware read at address : " << PrintHex(address));
@@ -113,6 +114,30 @@ uint8_t NDS_Firmware::read_header(uint32_t address) {
             break;
     }
     LogError("Unsupportred NDS Firmware read (header) at address : " << PrintHex(address));
+    return INVALID_MEM_8BIT;
+}
+// ==================================================================================================
+uint8_t NDS_Firmware::read_wifiCalibration(uint32_t address) {
+    switch (address) {
+        // 48bit MAC address
+        case 0x36:
+        case 0x37:
+        case 0x38:
+        case 0x39:
+        case 0x3A:
+        case 0x3B:
+            return DEFAULT_WIFI_MAC_ADDRESS[address - 0x36];
+        // list of enabled channels
+        case 0x3C:
+            return 0xFE;
+        case 0x3D:
+            return 0x3F;
+
+        default:
+            break;
+    }
+    LogError(
+        "Unsupportred NDS Firmware read (wifi calibration) at address : " << PrintHex(address));
     return INVALID_MEM_8BIT;
 }
 // ==================================================================================================
