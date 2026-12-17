@@ -7,6 +7,7 @@
 
 #include "bios.h"
 #include "dma.h"
+#include "sound.h"
 #include "spi.h"
 #include "timer.h"
 #include "types.h"
@@ -1315,10 +1316,13 @@ public:
 class ARM7TDMI : public ARM {
 private:
     ARM7TDMI_SPIController spi{this};
+    ARM7TDMI_SoundSubsystem sound;
 
 public:
     ARM7TDMI(BIOS* d_bios);
     ~ARM7TDMI();
+
+    friend class Interconnect;
 
     /**
      * @brief Binds an SPI device to this CPU's SPI controller.

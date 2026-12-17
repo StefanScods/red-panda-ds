@@ -104,6 +104,7 @@ void ARM7TDMI::reset() {
     ARM::reset();
 
     spi.reset();
+    sound.reset();
 
     // Inital SP values.
     reg[SP_REGISTER_NUM] = 0x0380FD80;

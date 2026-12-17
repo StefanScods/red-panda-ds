@@ -45,6 +45,8 @@ enum ARM7IOMemoryAddress : uint32_t {
     IE = 0x04000210,
     IF = 0x04000214,
     POSTFLG = 0x04000300,
+    SOUNDCNT = 0x04000500,
+    SOUNDBIAS = 0x04000504,
     IPCFIFORECV = 0x4100000,
 };
 }
@@ -89,6 +91,8 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::IE:
         case ARM7IOMemoryAddress::IF:
         case ARM7IOMemoryAddress::POSTFLG:
+        case ARM7IOMemoryAddress::SOUNDCNT:
+        case ARM7IOMemoryAddress::SOUNDBIAS:
         case ARM7IOMemoryAddress::IPCFIFORECV:
             return true;
         default:
@@ -184,6 +188,12 @@ uint32_t Interconnect::read32IOARM7(uint32_t addr) {
         }
         case ARM7IOMemoryAddress::POSTFLG: {
             return arm7ptr->postBoot;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT: {
+            return arm7ptr->sound.readSOUNDCNT();
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS: {
+            return arm7ptr->sound.readSOUNDBIAS();
         }
         case ARM7IOMemoryAddress::IPCFIFORECV: {
             return arm7ptr->readIPCFIFORECV();
@@ -336,6 +346,18 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
         }
         case ARM7IOMemoryAddress::POSTFLG + 2: {
             return 0;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT: {
+            return readBits(arm7ptr->sound.readSOUNDCNT(), 0, 15);
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 2: {
+            return readBits(arm7ptr->sound.readSOUNDCNT(), 16, 31);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS: {
+            return readBits(arm7ptr->sound.readSOUNDBIAS(), 0, 15);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 2: {
+            return readBits(arm7ptr->sound.readSOUNDBIAS(), 16, 31);
         }
         default:
             arm7ptr->DEBUG_pauseExecution();
@@ -607,6 +629,30 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::POSTFLG + 3: {
             return 0;
         }
+        case ARM7IOMemoryAddress::SOUNDCNT: {
+            return readBits(arm7ptr->sound.readSOUNDCNT(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 1: {
+            return readBits(arm7ptr->sound.readSOUNDCNT(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 2: {
+            return readBits(arm7ptr->sound.readSOUNDCNT(), 16, 23);
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 3: {
+            return readBits(arm7ptr->sound.readSOUNDCNT(), 24, 31);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS: {
+            return readBits(arm7ptr->sound.readSOUNDBIAS(), 0, 7);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 1: {
+            return readBits(arm7ptr->sound.readSOUNDBIAS(), 8, 15);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 2: {
+            return readBits(arm7ptr->sound.readSOUNDBIAS(), 16, 23);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 3: {
+            return readBits(arm7ptr->sound.readSOUNDBIAS(), 24, 31);
+        }
         default:
             arm7ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM7 IO 8-bit read at " << hexString(addr));
@@ -698,6 +744,12 @@ void Interconnect::write32IOARM7(uint32_t addr, uint32_t data) {
         }
         case ARM7IOMemoryAddress::IF: {
             return arm7ptr->writeIF(data);
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT: {
+            return arm7ptr->sound.writeSOUNDCNT(data);
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS: {
+            return arm7ptr->sound.writeSOUNDBIAS(data);
         }
         default:
             arm7ptr->DEBUG_pauseExecution();
@@ -806,6 +858,30 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
             uint32_t val = arm7ptr->readIF();
             writeBits(val, (uint32_t)data, 16, 31);
             arm7ptr->writeIF(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT: {
+            uint32_t val = arm7ptr->sound.readSOUNDCNT();
+            writeBits(val, (uint32_t)data, 0, 15);
+            arm7ptr->sound.writeSOUNDCNT(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 2: {
+            uint32_t val = arm7ptr->sound.readSOUNDCNT();
+            writeBits(val, (uint32_t)data, 16, 31);
+            arm7ptr->sound.writeSOUNDCNT(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS: {
+            uint32_t val = arm7ptr->sound.readSOUNDBIAS();
+            writeBits(val, (uint32_t)data, 0, 15);
+            arm7ptr->sound.writeSOUNDBIAS(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 2: {
+            uint32_t val = arm7ptr->sound.readSOUNDBIAS();
+            writeBits(val, (uint32_t)data, 16, 31);
+            arm7ptr->sound.writeSOUNDBIAS(val);
             break;
         }
         default:
@@ -1032,6 +1108,54 @@ void Interconnect::write8IOARM7(uint32_t addr, uint8_t data) {
             uint32_t val = arm7ptr->readIF();
             writeBits(val, (uint32_t)data, 24, 31);
             arm7ptr->writeIF(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT: {
+            uint32_t val = arm7ptr->sound.readSOUNDCNT();
+            writeBits(val, (uint32_t)data, 0, 7);
+            arm7ptr->sound.writeSOUNDCNT(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 1: {
+            uint32_t val = arm7ptr->sound.readSOUNDCNT();
+            writeBits(val, (uint32_t)data, 8, 15);
+            arm7ptr->sound.writeSOUNDCNT(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 2: {
+            uint32_t val = arm7ptr->sound.readSOUNDCNT();
+            writeBits(val, (uint32_t)data, 16, 23);
+            arm7ptr->sound.writeSOUNDCNT(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDCNT + 3: {
+            uint32_t val = arm7ptr->sound.readSOUNDCNT();
+            writeBits(val, (uint32_t)data, 24, 31);
+            arm7ptr->sound.writeSOUNDCNT(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS: {
+            uint32_t val = arm7ptr->sound.readSOUNDBIAS();
+            writeBits(val, (uint32_t)data, 0, 7);
+            arm7ptr->sound.writeSOUNDBIAS(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 1: {
+            uint32_t val = arm7ptr->sound.readSOUNDBIAS();
+            writeBits(val, (uint32_t)data, 8, 15);
+            arm7ptr->sound.writeSOUNDBIAS(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 2: {
+            uint32_t val = arm7ptr->sound.readSOUNDBIAS();
+            writeBits(val, (uint32_t)data, 16, 23);
+            arm7ptr->sound.writeSOUNDBIAS(val);
+            break;
+        }
+        case ARM7IOMemoryAddress::SOUNDBIAS + 3: {
+            uint32_t val = arm7ptr->sound.readSOUNDBIAS();
+            writeBits(val, (uint32_t)data, 24, 31);
+            arm7ptr->sound.writeSOUNDBIAS(val);
             break;
         }
         default:
