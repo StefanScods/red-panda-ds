@@ -89,6 +89,31 @@ cycles NDS_BIOS::CpuSet() {
     return cycleCount;
 }
 // ==================================================================================================
+cycles NDS_BIOS::GetCRC16() {
+    uint16_t crc = static_cast<uint16_t>(cpu->readReg(0));
+    uint32_t addr = cpu->readReg(1) & ~1u;
+    uint32_t length = cpu->readReg(2) & ~1u;
+    static constexpr uint16_t VALS[8] = {0xC0C1, 0xC181, 0xC301, 0xC601,
+                                         0xCC01, 0xD801, 0xF001, 0xA001};
+
+    cycles cycleCount = 20;
+    busPayload read{};
+    for (uint32_t i = 0; i < length; i++) {
+        read = cpu->readBus(addr, 8);
+        crc ^= read.data;
+        for (int j = 0; j < 8; ++j) {
+            bool carry = crc & 1;
+            crc >>= 1;
+            if (carry) crc ^= static_cast<uint32_t>(VALS[j]) << (7 - j);
+        }
+
+        cycleCount += read.numCycles + 40;
+    }
+
+    cpu->writeReg(0, crc);
+    return cycleCount;
+}
+// ==================================================================================================
 void NDS_BIOS::onInit() {
     cpu->postBoot = 1;
 }
@@ -173,6 +198,9 @@ cycles NDS_ARM9_BIOS::handleSWI(uint32_t vector) {
         case 0xB:
             returnVal = CpuSet();
             break;
+        case 0xE:
+            returnVal = GetCRC16();
+            break;
         default:
             return unknownSWI(vector);
     }
@@ -199,6 +227,9 @@ cycles NDS_ARM7_BIOS::handleSWI(uint32_t vector) {
             break;
         case 0xB:
             returnVal = CpuSet();
+            break;
+        case 0xE:
+            returnVal = GetCRC16();
             break;
         default:
             return unknownSWI(vector);

@@ -65,7 +65,7 @@ bool RedPandaDSApp::start() {
 int RedPandaDSApp::run() {
     timer->start(APPLICATION_REFRESH_RATE);
     // Initialize the emulator.
-    core->init();
+    if (!core->init()) return 1;
 
     // Open the main widnow.
     mainWindow = new MainWindow(this);
@@ -145,37 +145,7 @@ void RedPandaDSApp::stopEmulation() {
 void RedPandaDSApp::emulationThreadBody() {
     LogDebug("Starting emulation thread.");
     core->startExecution();
-    uint32_t aaaaa = 0;
     while (running) {
-        Core::NDS_LCD* lcd = core->getNDS_LCD();
-        auto& bottom = *lcd->getBottomScreenWorkBuffer();
-        auto& top = *lcd->getTopScreenWorkBuffer();
-
-        for (uint32_t i = 0; i < Core::DS_LCD_WIDTH; i++) {
-            for (uint32_t j = 0; j < Core::DS_LCD_HEIGHT; j++) {
-                uint32_t index = j * Core::DS_LCD_WIDTH + i;
-                bottom[index] = 0xff000000;
-                top[index] = 0xff000000;
-            }
-        }
-
-        lcd->swapBuffers();
-
-        uint32_t x = aaaaa % Core::DS_LCD_WIDTH;
-        uint32_t y = aaaaa % Core::DS_LCD_HEIGHT;
-        aaaaa++;
-
-        top[(50) * Core::DS_LCD_WIDTH + (x)] = 0xff00ffff;
-        top[(50 + 1) * Core::DS_LCD_WIDTH + (x)] = 0xff00ffff;
-        top[(50) * Core::DS_LCD_WIDTH + (x + 1)] = 0xff00ffff;
-        top[(50 + 1) * Core::DS_LCD_WIDTH + (x + 1)] = 0xff00ffff;
-
-        bottom[(y)*Core::DS_LCD_WIDTH + (50)] = 0xff00ffff;
-        bottom[(y + 1) * Core::DS_LCD_WIDTH + (50)] = 0xff00ffff;
-        bottom[(y)*Core::DS_LCD_WIDTH + (50 + 1)] = 0xff00ffff;
-        bottom[(y + 1) * Core::DS_LCD_WIDTH + (50 + 1)] = 0xff00ffff;
-
-        // Do work.
         core->runApplicationIteration();
     }
     LogDebug("Exiting emulation thread.");

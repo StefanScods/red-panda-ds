@@ -7,6 +7,8 @@
 #define LOG_LEVEL 4
 #include <profiler.h>
 
+#include <cstring>
+
 #include "logger.h"
 
 namespace RedPandaDS {
@@ -27,7 +29,6 @@ DSEmuCore::DSEmuCore() {
 
     debugger.bindCore(this);
 
-    bus->init();
     bus->bindARM7(arm7);
     bus->bindARM9(arm9);
     bus->bindGPU(gpu);
@@ -52,8 +53,22 @@ DSEmuCore::~DSEmuCore() {
     DELETE_DYNAMIC_POINTER(ndsFirmware);
 }
 // ==================================================================================================
-void DSEmuCore::init() {
+bool DSEmuCore::init() {
+    if (!bus->init()) {
+        LogError("Failed to initialize Interconnect()!");
+        return false;
+    }
+    if (!ndsFirmware->init()) {
+        LogError("Failed to initialize NDS_Firmware()!");
+        return false;
+    }
+
+    // TODO!!! Move this to a gui -> set user settings.
+    ndsFirmware->userSettings.nicknameLength = 10;
+    std::memcpy(ndsFirmware->userSettings.nickname, u"RedPandaDS", 20);
+
     reset();
+    return true;
 }
 // ==================================================================================================
 void DSEmuCore::reset() {
@@ -68,6 +83,7 @@ void DSEmuCore::reset() {
     bus->reset();
     gpu->reset();
     debugger.changeDebugCPU(true);
+    ndsFirmware->reset();
 
     eventQueue = {};
     addEventToQueue<Core::StandardFrameEvent>(0);

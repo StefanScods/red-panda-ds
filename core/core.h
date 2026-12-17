@@ -54,7 +54,7 @@ public:
     /**
      * @brief Initializes the core.
      */
-    void init();
+    bool init();
 
     /**
      * @brief Resets the core.

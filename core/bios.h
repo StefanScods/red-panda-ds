@@ -78,6 +78,7 @@ public:
     cycles WaitByLoop();
     cycles IntrWait();
     cycles CpuSet();
+    cycles GetCRC16();
 
     // Overrides.
     void onInit() override;

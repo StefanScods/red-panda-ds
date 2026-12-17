@@ -4,11 +4,14 @@
 #include <assert.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <iomanip>
 #include <regex>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <vector>
 
@@ -454,6 +457,23 @@ inline static uint32_t integerSquareRoot(uint64_t value) {
     }
 
     return static_cast<uint32_t>(low);
+}
+
+/**
+ * @brief Copy the raw bytes of a field into a buffer at the given offset.
+ * Byte order is the host's, so this gives little-endian output only on a little-endian host.
+ * Does not bounds check.
+ *
+ * @tparam T A trivially copyable type (including fixed size arrays)
+ *
+ * @param dest The buffer to write to.
+ * @param offset Byte offset into `dest`.
+ * @param field The value to copy.
+ */
+template <typename T>
+inline void writeField(uint8_t* dest, size_t offset, const T& field) {
+    static_assert(std::is_trivially_copyable_v<T>, "field must be trivially copyable");
+    std::memcpy(dest + offset, &field, sizeof(field));
 }
 
 }  // namespace Core

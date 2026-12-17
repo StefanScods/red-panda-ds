@@ -54,7 +54,7 @@ cycles ARM7TDMI_SPIController::getTransferCycleDelay() const {
 // ==================================================================================================
 void ARM7TDMI_SPIController::cycle(cycles cyclesElapsed) {
     if (!spiBusEnable || !busy) return;  // No work to do.
-    underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
+    cyclesRemaining = underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
     if (cyclesRemaining > 0) return;  // Still waiting.
 
     // Do the full duplex transfer,
@@ -80,6 +80,7 @@ uint16_t ARM7TDMI_SPIController::readSPICNT() {
     writeBit(result, (uint16_t)busy, 7);
     writeBits(result, (uint16_t)selectedDevice, 8, 9);
     writeBit(result, (uint16_t)transferSize, 10);
+    writeBit(result, (uint16_t)hold, 11);
     writeBit(result, (uint16_t)irqRequest, 14);
     writeBit(result, (uint16_t)spiBusEnable, 15);
     return result;
@@ -91,6 +92,7 @@ void ARM7TDMI_SPIController::writeSPICNT(uint16_t data) {
     // busy is read only.
     selectedDevice = static_cast<SPIDeviceType::SPIDeviceType>(readBits(data, 8, 9));
     transferSize = readBit(data, 10);
+    hold = readBit(data, 11);
     irqRequest = readBit(data, 14);
     spiBusEnable = readBit(data, 15);
 }

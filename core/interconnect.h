@@ -33,7 +33,7 @@ public:
     /**
      * @brief Set up the component.
      */
-    void init();
+    bool init();
 
     /**
      * @brief Resets any block of memory connected to the interconnect.

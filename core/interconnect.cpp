@@ -27,25 +27,21 @@ Interconnect::~Interconnect() {
     DELETE_DYNAMIC_ARRAY_POINTER(arm7WRAM);
 }
 // ==================================================================================================
-void Interconnect::init() {
+bool Interconnect::init() {
     // Malloc Data.
-
-    // RAM.
     mainRAM = new uint8_t[MAIN_RAM_SIZE];
     if (mainRAM == nullptr) {
-        LogError("Could not malloc main RAM!");
-        exit(1);
+        return false;
     }
     arm7WRAM = new uint8_t[ARM7_WRAM_SIZE];
     if (arm7WRAM == nullptr) {
-        LogError("Could not malloc ARM7 Work RAM!");
-        exit(1);
+        return false;
     }
     sharedWRAM = new uint8_t[SHARED_WRAM_SIZE];
     if (sharedWRAM == nullptr) {
-        LogError("Could not malloc Shared Work RAM!");
-        exit(1);
+        return false;
     }
+    return true;
 }
 // ==================================================================================================
 void Interconnect::reset() {

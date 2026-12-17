@@ -37,7 +37,7 @@ void ARM9_DivisionUnit::reset() {
 void ARM9_DivisionUnit::cycle(cycles cyclesElapsed) {
     if (!busy) return;
     // Progress workload.
-    underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
+    cyclesRemaining = underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
     if (cyclesRemaining > 0) return;
     // Data is ready compute the result.
     busy = false;
@@ -158,7 +158,7 @@ void ARM9_SquareRootUnit::reset() {
 void ARM9_SquareRootUnit::cycle(cycles cyclesElapsed) {
     if (!busy) return;
     // Progress workload.
-    underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
+    cyclesRemaining = underflowSafeSubtract(cyclesRemaining, cyclesElapsed);
     if (cyclesRemaining > 0) return;
     // Data is ready, compute the result.
     busy = false;
