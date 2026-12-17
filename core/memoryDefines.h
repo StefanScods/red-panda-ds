@@ -55,7 +55,114 @@ enum ARM9MemoryRegionNum {
 };
 }
 
+// ==================================================================================================
+// IO register access macros for switch cases.
+// IOMAP_CASE               - case that only returns 'expr' (reads or writes)
+// IOMAP_CASE_WRITE_PAIR       - one address that needs two write calls
+// IOMAP_CASE_READ16_32BIT     - halfwords at addr/addr+2 of 'expr'
+// IOMAP_CASE_READ8_32BIT      - bytes at addr..addr+3 of 'expr'
+// IOMAP_CASE_READ8_16BIT      - bytes at addr..addr+1 of 'expr'
+// IOMAP_CASE_WRITE16_RMW      - halfwords at addr/addr+2 of a 32-bit register
+// IOMAP_CASE_WRITE8_RMW_16BIT - bytes of a 16-bit register
+// IOMAP_CASE_WRITE8_RMW       - bytes of a 32-bit register
+// For writes, 'read' gives the old value and 'write' stores 'val'.
+// Use 0u as 'read' for write-1-to-clear registers such as IF.
+// ==================================================================================================
+#define IOMAP_CASE(addr, expr) \
+    case addr: {            \
+        return (expr);      \
+    }
+
+#define IOMAP_CASE_WRITE_PAIR(addr, first, second) \
+    case addr: {                             \
+        first;                               \
+        second;                              \
+        break;                               \
+    }
+
+#define IOMAP_CASE_READ16_32BIT(addr, expr)    \
+    case addr: {                         \
+        return readBits((expr), 0, 15);  \
+    }                                    \
+    case (addr) + 2: {                   \
+        return readBits((expr), 16, 31); \
+    }
+
+#define IOMAP_CASE_READ8_32BIT(addr, expr)     \
+    case addr: {                         \
+        return readBits((expr), 0, 7);   \
+    }                                    \
+    case (addr) + 1: {                   \
+        return readBits((expr), 8, 15);  \
+    }                                    \
+    case (addr) + 2: {                   \
+        return readBits((expr), 16, 23); \
+    }                                    \
+    case (addr) + 3: {                   \
+        return readBits((expr), 24, 31); \
+    }
+
+#define IOMAP_CASE_READ8_16BIT(addr, expr)    \
+    case addr: {                        \
+        return readBits((expr), 0, 7);  \
+    }                                   \
+    case (addr) + 1: {                  \
+        return readBits((expr), 8, 15); \
+    }
+
+#define IOMAP_CASE_WRITE16_RMW(addr, read, write)                       \
+    case addr: {                                                  \
+        auto val = (read);                                        \
+        writeBits(val, static_cast<decltype(val)>(data), 0, 15);  \
+        write;                                                    \
+        break;                                                    \
+    }                                                             \
+    case (addr) + 2: {                                            \
+        auto val = (read);                                        \
+        writeBits(val, static_cast<decltype(val)>(data), 16, 31); \
+        write;                                                    \
+        break;                                                    \
+    }
+
+#define IOMAP_CASE_WRITE8_RMW_16BIT(addr, read, write)                 \
+    case addr: {                                                 \
+        auto val = (read);                                       \
+        writeBits(val, static_cast<decltype(val)>(data), 0, 7);  \
+        write;                                                   \
+        break;                                                   \
+    }                                                            \
+    case (addr) + 1: {                                           \
+        auto val = (read);                                       \
+        writeBits(val, static_cast<decltype(val)>(data), 8, 15); \
+        write;                                                   \
+        break;                                                   \
+    }
+
+#define IOMAP_CASE_WRITE8_RMW(addr, read, write)                        \
+    case addr: {                                                  \
+        auto val = (read);                                        \
+        writeBits(val, static_cast<decltype(val)>(data), 0, 7);   \
+        write;                                                    \
+        break;                                                    \
+    }                                                             \
+    case (addr) + 1: {                                            \
+        auto val = (read);                                        \
+        writeBits(val, static_cast<decltype(val)>(data), 8, 15);  \
+        write;                                                    \
+        break;                                                    \
+    }                                                             \
+    case (addr) + 2: {                                            \
+        auto val = (read);                                        \
+        writeBits(val, static_cast<decltype(val)>(data), 16, 23); \
+        write;                                                    \
+        break;                                                    \
+    }                                                             \
+    case (addr) + 3: {                                            \
+        auto val = (read);                                        \
+        writeBits(val, static_cast<decltype(val)>(data), 24, 31); \
+        write;                                                    \
+        break;                                                    \
+    }
 }  // namespace Core
 }  // namespace RedPandaDS
-
 #endif

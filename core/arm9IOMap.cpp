@@ -100,6 +100,7 @@ bool Interconnect::isIOAddressValidARM9(uint32_t addr) {
         case ARM9IOMemoryAddress::IE:
         case ARM9IOMemoryAddress::IF:
         case ARM9IOMemoryAddress::EXMEMCNT:
+        case ARM9IOMemoryAddress::WRAMCNT:
         case ARM9IOMemoryAddress::POSTFLG:
         case ARM9IOMemoryAddress::IPCFIFORECV:
         case ARM9IOMemoryAddress::DIVCNT:
@@ -128,130 +129,58 @@ uint32_t Interconnect::read32IOARM9(uint32_t addr) {
     addr &= ~0x3;
     // IO memory map.
     switch (addr) {
-        case ARM9IOMemoryAddress::DMA0SAD: {
-            return arm9ptr->readDMASourceAddress(0);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD: {
-            return arm9ptr->readDMADestAddress(0);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_L: {
-            uint32_t result = arm9ptr->readDMAControl(0, false);
-            result = (result << 16) | arm9ptr->readDMAControl(0, true);
-            return result;
-        }
-        case ARM9IOMemoryAddress::DMA1SAD: {
-            return arm9ptr->readDMASourceAddress(1);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD: {
-            return arm9ptr->readDMADestAddress(1);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_L: {
-            uint32_t result = arm9ptr->readDMAControl(1, false);
-            result = (result << 16) | arm9ptr->readDMAControl(1, true);
-            return result;
-        }
-        case ARM9IOMemoryAddress::DMA2SAD: {
-            return arm9ptr->readDMASourceAddress(2);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD: {
-            return arm9ptr->readDMADestAddress(2);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_L: {
-            uint32_t result = arm9ptr->readDMAControl(2, false);
-            result = (result << 16) | arm9ptr->readDMAControl(2, true);
-            return result;
-        }
-        case ARM9IOMemoryAddress::DMA3SAD: {
-            return arm9ptr->readDMASourceAddress(3);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD: {
-            return arm9ptr->readDMADestAddress(3);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_L: {
-            uint32_t result = arm9ptr->readDMAControl(3, false);
-            result = (result << 16) | arm9ptr->readDMAControl(3, true);
-            return result;
-        }
-        case ARM9IOMemoryAddress::TM0CNT_L: {
-            uint32_t result = arm9ptr->timers[0].readCNT_H();
-            result = (result << 16) | arm9ptr->timers[0].readCNT_L();
-            return result;
-        }
-        case ARM9IOMemoryAddress::TM1CNT_L: {
-            uint32_t result = arm9ptr->timers[1].readCNT_H();
-            result = (result << 16) | arm9ptr->timers[1].readCNT_L();
-            return result;
-        }
-        case ARM9IOMemoryAddress::TM2CNT_L: {
-            uint32_t result = arm9ptr->timers[2].readCNT_H();
-            result = (result << 16) | arm9ptr->timers[2].readCNT_L();
-            return result;
-        }
-        case ARM9IOMemoryAddress::TM3CNT_L: {
-            uint32_t result = arm9ptr->timers[3].readCNT_H();
-            result = (result << 16) | arm9ptr->timers[3].readCNT_L();
-            return result;
-        }
-        case ARM9IOMemoryAddress::IPCSYNC: {
-            return arm9ptr->readIPCSYNC();
-        }
-        case ARM9IOMemoryAddress::IPCFIFOCNT: {
-            return arm9ptr->readIPCFIFOCNT();
-        }
-        case ARM9IOMemoryAddress::IME: {
-            return arm9ptr->readIME();
-        }
-        case ARM9IOMemoryAddress::IE: {
-            return arm9ptr->readIE();
-        }
-        case ARM9IOMemoryAddress::IF: {
-            return arm9ptr->readIF();
-        }
-        case ARM9IOMemoryAddress::POSTFLG: {
-            return arm9ptr->postBoot;
-        }
-        case ARM9IOMemoryAddress::IPCFIFORECV: {
-            return arm9ptr->readIPCFIFORECV();
-        }
-        case ARM9IOMemoryAddress::DIVCNT: {
-            return arm9ptr->divEngine.readDIVCNT();
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L: {
-            return arm9ptr->divEngine.readDIV_NUMER_L();
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H: {
-            return arm9ptr->divEngine.readDIV_NUMER_H();
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L: {
-            return arm9ptr->divEngine.readDIV_DENOM_L();
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H: {
-            return arm9ptr->divEngine.readDIV_DENOM_H();
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L: {
-            return arm9ptr->divEngine.readDIV_RESULT_L();
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_H: {
-            return arm9ptr->divEngine.readDIV_RESULT_H();
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L: {
-            return arm9ptr->divEngine.readDIV_REM_RESULT_L();
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_H: {
-            return arm9ptr->divEngine.readDIV_REM_RESULT_H();
-        }
-        case ARM9IOMemoryAddress::SQRTCNT: {
-            return arm9ptr->sqrtEngine.readSQRTCNT();
-        }
-        case ARM9IOMemoryAddress::SQRT_RESULT: {
-            return arm9ptr->sqrtEngine.readSQRT_RESULT();
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L: {
-            return arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H: {
-            return arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-        }
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0SAD, arm9ptr->readDMASourceAddress(0))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0DAD, arm9ptr->readDMADestAddress(0))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->readDMAControl(0, false)) << 16) |
+                       arm9ptr->readDMAControl(0, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1SAD, arm9ptr->readDMASourceAddress(1))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1DAD, arm9ptr->readDMADestAddress(1))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->readDMAControl(1, false)) << 16) |
+                       arm9ptr->readDMAControl(1, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2SAD, arm9ptr->readDMASourceAddress(2))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2DAD, arm9ptr->readDMADestAddress(2))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->readDMAControl(2, false)) << 16) |
+                       arm9ptr->readDMAControl(2, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3SAD, arm9ptr->readDMASourceAddress(3))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3DAD, arm9ptr->readDMADestAddress(3))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->readDMAControl(3, false)) << 16) |
+                       arm9ptr->readDMAControl(3, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM0CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->timers[0].readCNT_H()) << 16) |
+                       arm9ptr->timers[0].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM1CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->timers[1].readCNT_H()) << 16) |
+                       arm9ptr->timers[1].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM2CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->timers[2].readCNT_H()) << 16) |
+                       arm9ptr->timers[2].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM3CNT_L,
+                   (static_cast<uint32_t>(arm9ptr->timers[3].readCNT_H()) << 16) |
+                       arm9ptr->timers[3].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCSYNC, arm9ptr->readIPCSYNC())
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCFIFOCNT, arm9ptr->readIPCFIFOCNT())
+        IOMAP_CASE(ARM9IOMemoryAddress::IME, arm9ptr->readIME())
+        IOMAP_CASE(ARM9IOMemoryAddress::IE, arm9ptr->readIE())
+        IOMAP_CASE(ARM9IOMemoryAddress::IF, arm9ptr->readIF())
+        IOMAP_CASE(ARM9IOMemoryAddress::POSTFLG, arm9ptr->postBoot)
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCFIFORECV, arm9ptr->readIPCFIFORECV())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIVCNT, arm9ptr->divEngine.readDIVCNT())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_NUMER_L, arm9ptr->divEngine.readDIV_NUMER_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_NUMER_H, arm9ptr->divEngine.readDIV_NUMER_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_DENOM_L, arm9ptr->divEngine.readDIV_DENOM_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_DENOM_H, arm9ptr->divEngine.readDIV_DENOM_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_RESULT_L, arm9ptr->divEngine.readDIV_RESULT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_RESULT_H, arm9ptr->divEngine.readDIV_RESULT_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIVREM_RESULT_L, arm9ptr->divEngine.readDIV_REM_RESULT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::DIVREM_RESULT_H, arm9ptr->divEngine.readDIV_REM_RESULT_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRTCNT, arm9ptr->sqrtEngine.readSQRTCNT())
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRT_RESULT, arm9ptr->sqrtEngine.readSQRT_RESULT())
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRT_PARAM_L, arm9ptr->sqrtEngine.readSQRT_PARAM_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRT_PARAM_H, arm9ptr->sqrtEngine.readSQRT_PARAM_H())
         default:
             arm9ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM9 IO 32-bit read at " << hexString(addr));
@@ -266,183 +195,62 @@ uint16_t Interconnect::read16IOARM9(uint32_t addr) {
     addr &= ~0x1;
     // IO memory map.
     switch (addr) {
-        case ARM9IOMemoryAddress::VCOUNT: {
-            return gpu->readVCOUNT();
-        }
-        case ARM9IOMemoryAddress::DMA0SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(0), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA0SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(0), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD: {
-            return readBits(arm9ptr->readDMADestAddress(0), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(0), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_L: {
-            return arm9ptr->readDMAControl(0, true);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_H: {
-            return arm9ptr->readDMAControl(0, false);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(1), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(1), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD: {
-            return readBits(arm9ptr->readDMADestAddress(1), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(1), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_L: {
-            return arm9ptr->readDMAControl(1, true);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_H: {
-            return arm9ptr->readDMAControl(1, false);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(2), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(2), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD: {
-            return readBits(arm9ptr->readDMADestAddress(2), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(2), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_L: {
-            return arm9ptr->readDMAControl(2, true);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_H: {
-            return arm9ptr->readDMAControl(2, false);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(3), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(3), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD: {
-            return readBits(arm9ptr->readDMADestAddress(3), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(3), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_L: {
-            return arm9ptr->readDMAControl(3, true);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_H: {
-            return arm9ptr->readDMAControl(3, false);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_L: {
-            return arm9ptr->timers[0].readCNT_L();
-        }
-        case ARM9IOMemoryAddress::TM0CNT_H: {
-            return arm9ptr->timers[0].readCNT_H();
-        }
-        case ARM9IOMemoryAddress::TM1CNT_L: {
-            return arm9ptr->timers[1].readCNT_L();
-        }
-        case ARM9IOMemoryAddress::TM1CNT_H: {
-            return arm9ptr->timers[1].readCNT_H();
-        }
-        case ARM9IOMemoryAddress::TM2CNT_L: {
-            return arm9ptr->timers[2].readCNT_L();
-        }
-        case ARM9IOMemoryAddress::TM2CNT_H: {
-            return arm9ptr->timers[2].readCNT_H();
-        }
-        case ARM9IOMemoryAddress::TM3CNT_L: {
-            return arm9ptr->timers[3].readCNT_L();
-        }
-        case ARM9IOMemoryAddress::TM3CNT_H: {
-            return arm9ptr->timers[3].readCNT_H();
-        }
-        case ARM9IOMemoryAddress::IPCSYNC: {
-            return arm9ptr->readIPCSYNC();
-        }
-        case ARM9IOMemoryAddress::IPCFIFOCNT: {
-            return arm9ptr->readIPCFIFOCNT();
-        }
-        case ARM9IOMemoryAddress::IME: {
-            return readBits(arm9ptr->readIME(), 0, 15);
-        }
-        case ARM9IOMemoryAddress::IME + 2: {
-            return readBits(arm9ptr->readIME(), 16, 31);
-        }
-        case ARM9IOMemoryAddress::IE: {
-            return readBits(arm9ptr->readIE(), 0, 15);
-        }
-        case ARM9IOMemoryAddress::IE + 2: {
-            return readBits(arm9ptr->readIE(), 16, 31);
-        }
-        case ARM9IOMemoryAddress::IF: {
-            return readBits(arm9ptr->readIF(), 0, 15);
-        }
-        case ARM9IOMemoryAddress::IF + 2: {
-            return readBits(arm9ptr->readIF(), 16, 31);
-        }
-        case ARM9IOMemoryAddress::EXMEMCNT: {
-            return arm9ptr->readEXMEMCNT();
-        }
-        case ARM9IOMemoryAddress::POSTFLG: {
-            return arm9ptr->postBoot;
-        }
-        case ARM9IOMemoryAddress::POSTFLG + 2: {
-            return 0;
-        }
-        case ARM9IOMemoryAddress::DIVCNT: {
-            return readBits(arm9ptr->divEngine.readDIVCNT(), 0, 15);
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 2: {
-            return readBits(arm9ptr->divEngine.readDIVCNT(), 16, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L: {
-            return arm9ptr->divEngine.readDIV_NUMER_L();
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 2: {
-            return arm9ptr->divEngine.readDIV_NUMER_H();
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L: {
-            return arm9ptr->divEngine.readDIV_DENOM_L();
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 2: {
-            return arm9ptr->divEngine.readDIV_DENOM_H();
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L: {
-            return arm9ptr->divEngine.readDIV_RESULT_L();
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L + 2: {
-            return arm9ptr->divEngine.readDIV_RESULT_H();
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L: {
-            return arm9ptr->divEngine.readDIV_REM_RESULT_L();
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L + 2: {
-            return arm9ptr->divEngine.readDIV_REM_RESULT_H();
-        }
-        case ARM9IOMemoryAddress::SQRTCNT: {
-            return readBits(arm9ptr->sqrtEngine.readSQRTCNT(), 0, 15);
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 2: {
-            return readBits(arm9ptr->sqrtEngine.readSQRTCNT(), 16, 31);
-        }
-        case ARM9IOMemoryAddress::SQRT_RESULT: {
-            return arm9ptr->sqrtEngine.readSQRT_RESULT();
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L: {
-            return arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 2: {
-            return arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-        }
+        IOMAP_CASE(ARM9IOMemoryAddress::VCOUNT, gpu->readVCOUNT())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA0SAD, arm9ptr->readDMASourceAddress(0))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA0DAD, arm9ptr->readDMADestAddress(0))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0CNT_L, arm9ptr->readDMAControl(0, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0CNT_H, arm9ptr->readDMAControl(0, false))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA1SAD, arm9ptr->readDMASourceAddress(1))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA1DAD, arm9ptr->readDMADestAddress(1))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1CNT_L, arm9ptr->readDMAControl(1, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1CNT_H, arm9ptr->readDMAControl(1, false))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA2SAD, arm9ptr->readDMASourceAddress(2))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA2DAD, arm9ptr->readDMADestAddress(2))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2CNT_L, arm9ptr->readDMAControl(2, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2CNT_H, arm9ptr->readDMAControl(2, false))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA3SAD, arm9ptr->readDMASourceAddress(3))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DMA3DAD, arm9ptr->readDMADestAddress(3))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3CNT_L, arm9ptr->readDMAControl(3, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3CNT_H, arm9ptr->readDMAControl(3, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM0CNT_L, arm9ptr->timers[0].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM0CNT_H, arm9ptr->timers[0].readCNT_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM1CNT_L, arm9ptr->timers[1].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM1CNT_H, arm9ptr->timers[1].readCNT_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM2CNT_L, arm9ptr->timers[2].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM2CNT_H, arm9ptr->timers[2].readCNT_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM3CNT_L, arm9ptr->timers[3].readCNT_L())
+        IOMAP_CASE(ARM9IOMemoryAddress::TM3CNT_H, arm9ptr->timers[3].readCNT_H())
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCSYNC, arm9ptr->readIPCSYNC())
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCFIFOCNT, arm9ptr->readIPCFIFOCNT())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::IME, arm9ptr->readIME())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::IE, arm9ptr->readIE())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::IF, arm9ptr->readIF())
+        IOMAP_CASE(ARM9IOMemoryAddress::EXMEMCNT, arm9ptr->readEXMEMCNT())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::POSTFLG,
+                                static_cast<uint32_t>(arm9ptr->postBoot))
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIVCNT, arm9ptr->divEngine.readDIVCNT())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIV_NUMER_L,
+                                arm9ptr->divEngine.readDIV_NUMER_L())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIV_NUMER_H,
+                                arm9ptr->divEngine.readDIV_NUMER_H())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIV_DENOM_L,
+                                arm9ptr->divEngine.readDIV_DENOM_L())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIV_DENOM_H,
+                                arm9ptr->divEngine.readDIV_DENOM_H())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIV_RESULT_L,
+                                arm9ptr->divEngine.readDIV_RESULT_L())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIV_RESULT_H,
+                                arm9ptr->divEngine.readDIV_RESULT_H())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIVREM_RESULT_L,
+                                arm9ptr->divEngine.readDIV_REM_RESULT_L())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::DIVREM_RESULT_H,
+                                arm9ptr->divEngine.readDIV_REM_RESULT_H())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::SQRTCNT, arm9ptr->sqrtEngine.readSQRTCNT())
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRT_RESULT, arm9ptr->sqrtEngine.readSQRT_RESULT())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::SQRT_PARAM_L,
+                                arm9ptr->sqrtEngine.readSQRT_PARAM_L())
+        IOMAP_CASE_READ16_32BIT(ARM9IOMemoryAddress::SQRT_PARAM_H,
+                                arm9ptr->sqrtEngine.readSQRT_PARAM_H())
         default:
             arm9ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM9 IO 16-bit read at " << hexString(addr));
@@ -455,424 +263,62 @@ uint8_t Interconnect::read8IOARM9(uint32_t addr) {
     ARM946ES* arm9ptr = (ARM946ES*)arm9;
     // IO memory map.
     switch (addr) {
-        case ARM9IOMemoryAddress::VCOUNT: {
-            return readBits(gpu->readVCOUNT(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::VCOUNT + 1: {
-            return readBits(gpu->readVCOUNT(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA0SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(0), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA0SAD + 1: {
-            return readBits(arm9ptr->readDMASourceAddress(0), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA0SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(0), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA0SAD + 3: {
-            return readBits(arm9ptr->readDMASourceAddress(0), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD: {
-            return readBits(arm9ptr->readDMADestAddress(0), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD + 1: {
-            return readBits(arm9ptr->readDMADestAddress(0), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(0), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD + 3: {
-            return readBits(arm9ptr->readDMADestAddress(0), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_L: {
-            return readBits(arm9ptr->readDMAControl(0, true), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_L + 1: {
-            return readBits(arm9ptr->readDMAControl(0, true), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_H: {
-            return readBits(arm9ptr->readDMAControl(0, false), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_H + 1: {
-            return readBits(arm9ptr->readDMAControl(0, false), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(1), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD + 1: {
-            return readBits(arm9ptr->readDMASourceAddress(1), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(1), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD + 3: {
-            return readBits(arm9ptr->readDMASourceAddress(1), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD: {
-            return readBits(arm9ptr->readDMADestAddress(1), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD + 1: {
-            return readBits(arm9ptr->readDMADestAddress(1), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(1), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD + 3: {
-            return readBits(arm9ptr->readDMADestAddress(1), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_L: {
-            return readBits(arm9ptr->readDMAControl(1, true), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_L + 1: {
-            return readBits(arm9ptr->readDMAControl(1, true), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_H: {
-            return readBits(arm9ptr->readDMAControl(1, false), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_H + 1: {
-            return readBits(arm9ptr->readDMAControl(1, false), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(2), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD + 1: {
-            return readBits(arm9ptr->readDMASourceAddress(2), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(2), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD + 3: {
-            return readBits(arm9ptr->readDMASourceAddress(2), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD: {
-            return readBits(arm9ptr->readDMADestAddress(2), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD + 1: {
-            return readBits(arm9ptr->readDMADestAddress(2), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(2), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD + 3: {
-            return readBits(arm9ptr->readDMADestAddress(2), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_L: {
-            return readBits(arm9ptr->readDMAControl(2, true), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_L + 1: {
-            return readBits(arm9ptr->readDMAControl(2, true), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_H: {
-            return readBits(arm9ptr->readDMAControl(2, false), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_H + 1: {
-            return readBits(arm9ptr->readDMAControl(2, false), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD: {
-            return readBits(arm9ptr->readDMASourceAddress(3), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD + 1: {
-            return readBits(arm9ptr->readDMASourceAddress(3), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD + 2: {
-            return readBits(arm9ptr->readDMASourceAddress(3), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD + 3: {
-            return readBits(arm9ptr->readDMASourceAddress(3), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD: {
-            return readBits(arm9ptr->readDMADestAddress(3), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD + 1: {
-            return readBits(arm9ptr->readDMADestAddress(3), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD + 2: {
-            return readBits(arm9ptr->readDMADestAddress(3), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD + 3: {
-            return readBits(arm9ptr->readDMADestAddress(3), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_L: {
-            return readBits(arm9ptr->readDMAControl(3, true), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_L + 1: {
-            return readBits(arm9ptr->readDMAControl(3, true), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_H: {
-            return readBits(arm9ptr->readDMAControl(3, false), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_H + 1: {
-            return readBits(arm9ptr->readDMAControl(3, false), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_L: {
-            return readBits(arm9ptr->timers[0].readCNT_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_L + 1: {
-            return readBits(arm9ptr->timers[0].readCNT_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_H: {
-            return readBits(arm9ptr->timers[0].readCNT_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_H + 1: {
-            return readBits(arm9ptr->timers[0].readCNT_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM1CNT_L: {
-            return readBits(arm9ptr->timers[1].readCNT_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM1CNT_L + 1: {
-            return readBits(arm9ptr->timers[1].readCNT_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM1CNT_H: {
-            return readBits(arm9ptr->timers[1].readCNT_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM1CNT_H + 1: {
-            return readBits(arm9ptr->timers[1].readCNT_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM2CNT_L: {
-            return readBits(arm9ptr->timers[2].readCNT_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM2CNT_L + 1: {
-            return readBits(arm9ptr->timers[2].readCNT_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM2CNT_H: {
-            return readBits(arm9ptr->timers[2].readCNT_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM2CNT_H + 1: {
-            return readBits(arm9ptr->timers[2].readCNT_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM3CNT_L: {
-            return readBits(arm9ptr->timers[3].readCNT_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM3CNT_L + 1: {
-            return readBits(arm9ptr->timers[3].readCNT_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::TM3CNT_H: {
-            return readBits(arm9ptr->timers[3].readCNT_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::TM3CNT_H + 1: {
-            return readBits(arm9ptr->timers[3].readCNT_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::EXMEMCNT: {
-            return readBits(arm9ptr->readEXMEMCNT(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::EXMEMCNT + 1: {
-            return readBits(arm9ptr->readEXMEMCNT(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::EXMEMCNT + 2: {
-            return readBits(arm9ptr->readEXMEMCNT(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::EXMEMCNT + 3: {
-            return readBits(arm9ptr->readEXMEMCNT(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::IME: {
-            return readBits(arm9ptr->readIME(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::IME + 1: {
-            return readBits(arm9ptr->readIME(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::IME + 2: {
-            return readBits(arm9ptr->readIME(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::IME + 3: {
-            return readBits(arm9ptr->readIME(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::IE: {
-            return readBits(arm9ptr->readIE(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::IE + 1: {
-            return readBits(arm9ptr->readIE(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::IE + 2: {
-            return readBits(arm9ptr->readIE(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::IE + 3: {
-            return readBits(arm9ptr->readIE(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::IF: {
-            return readBits(arm9ptr->readIF(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::IF + 1: {
-            return readBits(arm9ptr->readIF(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::IF + 2: {
-            return readBits(arm9ptr->readIF(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::IF + 3: {
-            return readBits(arm9ptr->readIF(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::WRAMCNT: {
-            return arm9ptr->readWRAMCNT();
-        }
-        case ARM9IOMemoryAddress::POSTFLG: {
-            return arm9ptr->postBoot;
-        }
-        case ARM9IOMemoryAddress::POSTFLG + 1: {
-            return 0;
-        }
-        case ARM9IOMemoryAddress::POSTFLG + 2: {
-            return 0;
-        }
-        case ARM9IOMemoryAddress::POSTFLG + 3: {
-            return 0;
-        }
-        // Math registers (8-bit lanes)
-        case ARM9IOMemoryAddress::DIVCNT: {
-            return readBits(arm9ptr->divEngine.readDIVCNT(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 1: {
-            return readBits(arm9ptr->divEngine.readDIVCNT(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 2: {
-            return readBits(arm9ptr->divEngine.readDIVCNT(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 3: {
-            return readBits(arm9ptr->divEngine.readDIVCNT(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_L(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_L(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_H(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_NUMER_H(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_L(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_L(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_H(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_DENOM_H(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_L(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_L + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_L(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_H: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_H + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_H + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_H(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIV_RESULT_H + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_RESULT_H(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_L(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_L + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_L(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_H: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_H + 1: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_H + 2: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_H(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::DIVREM_RESULT_H + 3: {
-            return readBits(arm9ptr->divEngine.readDIV_REM_RESULT_H(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::SQRTCNT: {
-            return readBits(arm9ptr->sqrtEngine.readSQRTCNT(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 1: {
-            return readBits(arm9ptr->sqrtEngine.readSQRTCNT(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 2: {
-            return readBits(arm9ptr->sqrtEngine.readSQRTCNT(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 3: {
-            return readBits(arm9ptr->sqrtEngine.readSQRTCNT(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::SQRT_RESULT: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_RESULT(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::SQRT_RESULT + 1: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_RESULT(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::SQRT_RESULT + 2: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_RESULT(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::SQRT_RESULT + 3: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_RESULT(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_L(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 1: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_L(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 2: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_L(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 3: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_L(), 24, 31);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_H(), 0, 7);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 1: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_H(), 8, 15);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 2: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_H(), 16, 23);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 3: {
-            return readBits(arm9ptr->sqrtEngine.readSQRT_PARAM_H(), 24, 31);
-        }
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::VCOUNT, gpu->readVCOUNT())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA0SAD, arm9ptr->readDMASourceAddress(0))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA0DAD, arm9ptr->readDMADestAddress(0))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA0CNT_L, arm9ptr->readDMAControl(0, true))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA0CNT_H, arm9ptr->readDMAControl(0, false))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA1SAD, arm9ptr->readDMASourceAddress(1))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA1DAD, arm9ptr->readDMADestAddress(1))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA1CNT_L, arm9ptr->readDMAControl(1, true))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA1CNT_H, arm9ptr->readDMAControl(1, false))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA2SAD, arm9ptr->readDMASourceAddress(2))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA2DAD, arm9ptr->readDMADestAddress(2))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA2CNT_L, arm9ptr->readDMAControl(2, true))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA2CNT_H, arm9ptr->readDMAControl(2, false))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA3SAD, arm9ptr->readDMASourceAddress(3))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DMA3DAD, arm9ptr->readDMADestAddress(3))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA3CNT_L, arm9ptr->readDMAControl(3, true))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::DMA3CNT_H, arm9ptr->readDMAControl(3, false))
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM0CNT_L, arm9ptr->timers[0].readCNT_L())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM0CNT_H, arm9ptr->timers[0].readCNT_H())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM1CNT_L, arm9ptr->timers[1].readCNT_L())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM1CNT_H, arm9ptr->timers[1].readCNT_H())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM2CNT_L, arm9ptr->timers[2].readCNT_L())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM2CNT_H, arm9ptr->timers[2].readCNT_H())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM3CNT_L, arm9ptr->timers[3].readCNT_L())
+        IOMAP_CASE_READ8_16BIT(ARM9IOMemoryAddress::TM3CNT_H, arm9ptr->timers[3].readCNT_H())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::EXMEMCNT, arm9ptr->readEXMEMCNT())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::IME, arm9ptr->readIME())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::IE, arm9ptr->readIE())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::IF, arm9ptr->readIF())
+        IOMAP_CASE(ARM9IOMemoryAddress::WRAMCNT, arm9ptr->readWRAMCNT())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::POSTFLG,
+                               static_cast<uint32_t>(arm9ptr->postBoot))
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIVCNT, arm9ptr->divEngine.readDIVCNT())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIV_NUMER_L,
+                               arm9ptr->divEngine.readDIV_NUMER_L())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIV_NUMER_H,
+                               arm9ptr->divEngine.readDIV_NUMER_H())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIV_DENOM_L,
+                               arm9ptr->divEngine.readDIV_DENOM_L())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIV_DENOM_H,
+                               arm9ptr->divEngine.readDIV_DENOM_H())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIV_RESULT_L,
+                               arm9ptr->divEngine.readDIV_RESULT_L())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIV_RESULT_H,
+                               arm9ptr->divEngine.readDIV_RESULT_H())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIVREM_RESULT_L,
+                               arm9ptr->divEngine.readDIV_REM_RESULT_L())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::DIVREM_RESULT_H,
+                               arm9ptr->divEngine.readDIV_REM_RESULT_H())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::SQRTCNT, arm9ptr->sqrtEngine.readSQRTCNT())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::SQRT_RESULT,
+                               arm9ptr->sqrtEngine.readSQRT_RESULT())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::SQRT_PARAM_L,
+                               arm9ptr->sqrtEngine.readSQRT_PARAM_L())
+        IOMAP_CASE_READ8_32BIT(ARM9IOMemoryAddress::SQRT_PARAM_H,
+                               arm9ptr->sqrtEngine.readSQRT_PARAM_H())
         default:
             arm9ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM9 IO 8-bit read at " << hexString(addr));
@@ -887,108 +333,52 @@ void Interconnect::write32IOARM9(uint32_t addr, uint32_t data) {
     addr &= ~0x3;
     // IO memory map.
     switch (addr) {
-        case ARM9IOMemoryAddress::DMA0SAD: {
-            return arm9ptr->writeDMASourceAddress(0, data);
-        }
-        case ARM9IOMemoryAddress::DMA0DAD: {
-            return arm9ptr->writeDMADestAddress(0, data);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_L: {
-            arm9ptr->writeDMAControl(0, data, true);
-            return arm9ptr->writeDMAControl(0, data >> 16, false);
-        }
-        case ARM9IOMemoryAddress::DMA1SAD: {
-            return arm9ptr->writeDMASourceAddress(1, data);
-        }
-        case ARM9IOMemoryAddress::DMA1DAD: {
-            return arm9ptr->writeDMADestAddress(1, data);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_L: {
-            arm9ptr->writeDMAControl(1, data, true);
-            return arm9ptr->writeDMAControl(1, data >> 16, false);
-        }
-        case ARM9IOMemoryAddress::DMA2SAD: {
-            return arm9ptr->writeDMASourceAddress(2, data);
-        }
-        case ARM9IOMemoryAddress::DMA2DAD: {
-            return arm9ptr->writeDMADestAddress(2, data);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_L: {
-            arm9ptr->writeDMAControl(2, data, true);
-            return arm9ptr->writeDMAControl(2, data >> 16, false);
-        }
-        case ARM9IOMemoryAddress::DMA3SAD: {
-            return arm9ptr->writeDMASourceAddress(3, data);
-        }
-        case ARM9IOMemoryAddress::DMA3DAD: {
-            return arm9ptr->writeDMADestAddress(3, data);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_L: {
-            arm9ptr->writeDMAControl(3, data, true);
-            return arm9ptr->writeDMAControl(3, data >> 16, false);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_L: {
-            arm9ptr->timers[0].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
-            arm9ptr->timers[0].writeCNT_H(static_cast<uint16_t>(data >> 16));
-            break;
-        }
-        case ARM9IOMemoryAddress::TM1CNT_L: {
-            arm9ptr->timers[1].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
-            arm9ptr->timers[1].writeCNT_H(static_cast<uint16_t>(data >> 16));
-            break;
-        }
-        case ARM9IOMemoryAddress::TM2CNT_L: {
-            arm9ptr->timers[2].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
-            arm9ptr->timers[2].writeCNT_H(static_cast<uint16_t>(data >> 16));
-            break;
-        }
-        case ARM9IOMemoryAddress::TM3CNT_L: {
-            arm9ptr->timers[3].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF));
-            arm9ptr->timers[3].writeCNT_H(static_cast<uint16_t>(data >> 16));
-            break;
-        }
-        case ARM9IOMemoryAddress::IPCSYNC: {
-            return arm9ptr->writeIPCSYNC(data);
-        }
-        case ARM9IOMemoryAddress::IPCFIFOCNT: {
-            return arm9ptr->writeIPCFIFOCNT(data);
-        }
-        case ARM9IOMemoryAddress::IPCFIFOSEND: {
-            return arm9ptr->writeIPCFIFOSEND(data);
-        }
-        case ARM9IOMemoryAddress::DIVCNT: {
-            return arm9ptr->divEngine.writeDIVCNT(data);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L: {
-            return arm9ptr->divEngine.writeDIV_NUMER_L(data);
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H: {
-            return arm9ptr->divEngine.writeDIV_NUMER_H(data);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L: {
-            return arm9ptr->divEngine.writeDIV_DENOM_L(data);
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H: {
-            return arm9ptr->divEngine.writeDIV_DENOM_H(data);
-        }
-        case ARM9IOMemoryAddress::SQRTCNT: {
-            return arm9ptr->sqrtEngine.writeSQRTCNT(data);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L: {
-            return arm9ptr->sqrtEngine.writeSQRT_PARAM_L(data);
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H: {
-            return arm9ptr->sqrtEngine.writeSQRT_PARAM_H(data);
-        }
-        case ARM9IOMemoryAddress::IME: {
-            return arm9ptr->writeIME(data);
-        }
-        case ARM9IOMemoryAddress::IE: {
-            return arm9ptr->writeIE(data);
-        }
-        case ARM9IOMemoryAddress::IF: {
-            return arm9ptr->writeIF(data);
-        }
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0SAD, arm9ptr->writeDMASourceAddress(0, data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0DAD, arm9ptr->writeDMADestAddress(0, data))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::DMA0CNT_L,
+                              arm9ptr->writeDMAControl(0, data, true),
+                              arm9ptr->writeDMAControl(0, data >> 16, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1SAD, arm9ptr->writeDMASourceAddress(1, data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1DAD, arm9ptr->writeDMADestAddress(1, data))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::DMA1CNT_L,
+                              arm9ptr->writeDMAControl(1, data, true),
+                              arm9ptr->writeDMAControl(1, data >> 16, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2SAD, arm9ptr->writeDMASourceAddress(2, data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2DAD, arm9ptr->writeDMADestAddress(2, data))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::DMA2CNT_L,
+                              arm9ptr->writeDMAControl(2, data, true),
+                              arm9ptr->writeDMAControl(2, data >> 16, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3SAD, arm9ptr->writeDMASourceAddress(3, data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3DAD, arm9ptr->writeDMADestAddress(3, data))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::DMA3CNT_L,
+                              arm9ptr->writeDMAControl(3, data, true),
+                              arm9ptr->writeDMAControl(3, data >> 16, false))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::TM0CNT_L,
+                              arm9ptr->timers[0].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF)),
+                              arm9ptr->timers[0].writeCNT_H(static_cast<uint16_t>(data >> 16)))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::TM1CNT_L,
+                              arm9ptr->timers[1].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF)),
+                              arm9ptr->timers[1].writeCNT_H(static_cast<uint16_t>(data >> 16)))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::TM2CNT_L,
+                              arm9ptr->timers[2].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF)),
+                              arm9ptr->timers[2].writeCNT_H(static_cast<uint16_t>(data >> 16)))
+        IOMAP_CASE_WRITE_PAIR(ARM9IOMemoryAddress::TM3CNT_L,
+                              arm9ptr->timers[3].writeCNT_L(static_cast<uint16_t>(data & 0xFFFF)),
+                              arm9ptr->timers[3].writeCNT_H(static_cast<uint16_t>(data >> 16)))
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCSYNC, arm9ptr->writeIPCSYNC(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCFIFOCNT, arm9ptr->writeIPCFIFOCNT(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCFIFOSEND, arm9ptr->writeIPCFIFOSEND(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DIVCNT, arm9ptr->divEngine.writeDIVCNT(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_NUMER_L, arm9ptr->divEngine.writeDIV_NUMER_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_NUMER_H, arm9ptr->divEngine.writeDIV_NUMER_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_DENOM_L, arm9ptr->divEngine.writeDIV_DENOM_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::DIV_DENOM_H, arm9ptr->divEngine.writeDIV_DENOM_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRTCNT, arm9ptr->sqrtEngine.writeSQRTCNT(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRT_PARAM_L, arm9ptr->sqrtEngine.writeSQRT_PARAM_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::SQRT_PARAM_H, arm9ptr->sqrtEngine.writeSQRT_PARAM_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IME, arm9ptr->writeIME(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IE, arm9ptr->writeIE(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IF, arm9ptr->writeIF(data))
         default:
             arm9ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM9 IO 32-bit write at " << hexString(addr));
@@ -1002,195 +392,50 @@ void Interconnect::write16IOARM9(uint32_t addr, uint16_t data) {
     addr &= ~0x1;
     // IO memory map.
     switch (addr) {
-        case ARM9IOMemoryAddress::DMA0CNT_L: {
-            return arm9ptr->writeDMAControl(0, data, true);
-        }
-        case ARM9IOMemoryAddress::DMA0CNT_H: {
-            return arm9ptr->writeDMAControl(0, data, false);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_L: {
-            return arm9ptr->writeDMAControl(1, data, true);
-        }
-        case ARM9IOMemoryAddress::DMA1CNT_H: {
-            return arm9ptr->writeDMAControl(1, data, false);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_L: {
-            return arm9ptr->writeDMAControl(2, data, true);
-        }
-        case ARM9IOMemoryAddress::DMA2CNT_H: {
-            return arm9ptr->writeDMAControl(2, data, false);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_L: {
-            return arm9ptr->writeDMAControl(3, data, true);
-        }
-        case ARM9IOMemoryAddress::DMA3CNT_H: {
-            return arm9ptr->writeDMAControl(3, data, false);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_L: {
-            return arm9ptr->timers[0].writeCNT_L(data);
-        }
-        case ARM9IOMemoryAddress::TM0CNT_H: {
-            return arm9ptr->timers[0].writeCNT_H(data);
-        }
-        case ARM9IOMemoryAddress::TM1CNT_L: {
-            return arm9ptr->timers[1].writeCNT_L(data);
-        }
-        case ARM9IOMemoryAddress::TM1CNT_H: {
-            return arm9ptr->timers[1].writeCNT_H(data);
-        }
-        case ARM9IOMemoryAddress::TM2CNT_L: {
-            return arm9ptr->timers[2].writeCNT_L(data);
-        }
-        case ARM9IOMemoryAddress::TM2CNT_H: {
-            return arm9ptr->timers[2].writeCNT_H(data);
-        }
-        case ARM9IOMemoryAddress::TM3CNT_L: {
-            return arm9ptr->timers[3].writeCNT_L(data);
-        }
-        case ARM9IOMemoryAddress::TM3CNT_H: {
-            return arm9ptr->timers[3].writeCNT_H(data);
-        }
-        case ARM9IOMemoryAddress::IPCSYNC: {
-            return arm9ptr->writeIPCSYNC(data);
-        }
-        case ARM9IOMemoryAddress::IPCFIFOCNT: {
-            return arm9ptr->writeIPCFIFOCNT(data);
-        }
-        case ARM9IOMemoryAddress::IME: {
-            uint32_t val = arm9ptr->readIME();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->writeIME(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IME + 2: {
-            uint32_t val = arm9ptr->readIME();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->writeIME(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IE: {
-            uint32_t val = arm9ptr->readIE();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->writeIE(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IE + 2: {
-            uint32_t val = arm9ptr->readIE();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->writeIE(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IF: {
-            uint32_t val = arm9ptr->readIF();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->writeIF(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IF + 2: {
-            uint32_t val = arm9ptr->readIF();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->writeIF(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::EXMEMCNT: {
-            return arm9ptr->writeEXMEMCNT(data);
-        }
-        case ARM9IOMemoryAddress::DIVCNT: {
-            uint32_t val = arm9ptr->divEngine.readDIVCNT();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->divEngine.writeDIVCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIVCNT();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->divEngine.writeDIVCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_L();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->divEngine.writeDIV_NUMER_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_L();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->divEngine.writeDIV_NUMER_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_H();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->divEngine.writeDIV_NUMER_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_H();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->divEngine.writeDIV_NUMER_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_L();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->divEngine.writeDIV_DENOM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_L();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->divEngine.writeDIV_DENOM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_H();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->divEngine.writeDIV_DENOM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_H();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->divEngine.writeDIV_DENOM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRTCNT: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRTCNT();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->sqrtEngine.writeSQRTCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 2: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRTCNT();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->sqrtEngine.writeSQRTCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 2: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-            writeBits(val, (uint32_t)data, 0, 15);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 2: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-            writeBits(val, (uint32_t)data, 16, 31);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val);
-            break;
-        }
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0CNT_L, arm9ptr->writeDMAControl(0, data, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA0CNT_H, arm9ptr->writeDMAControl(0, data, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1CNT_L, arm9ptr->writeDMAControl(1, data, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA1CNT_H, arm9ptr->writeDMAControl(1, data, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2CNT_L, arm9ptr->writeDMAControl(2, data, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA2CNT_H, arm9ptr->writeDMAControl(2, data, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3CNT_L, arm9ptr->writeDMAControl(3, data, true))
+        IOMAP_CASE(ARM9IOMemoryAddress::DMA3CNT_H, arm9ptr->writeDMAControl(3, data, false))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM0CNT_L, arm9ptr->timers[0].writeCNT_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM0CNT_H, arm9ptr->timers[0].writeCNT_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM1CNT_L, arm9ptr->timers[1].writeCNT_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM1CNT_H, arm9ptr->timers[1].writeCNT_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM2CNT_L, arm9ptr->timers[2].writeCNT_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM2CNT_H, arm9ptr->timers[2].writeCNT_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM3CNT_L, arm9ptr->timers[3].writeCNT_L(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::TM3CNT_H, arm9ptr->timers[3].writeCNT_H(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCSYNC, arm9ptr->writeIPCSYNC(data))
+        IOMAP_CASE(ARM9IOMemoryAddress::IPCFIFOCNT, arm9ptr->writeIPCFIFOCNT(data))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::IME, arm9ptr->readIME(), arm9ptr->writeIME(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::IE, arm9ptr->readIE(), arm9ptr->writeIE(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::IF, 0u, arm9ptr->writeIF(val))
+        IOMAP_CASE(ARM9IOMemoryAddress::EXMEMCNT, arm9ptr->writeEXMEMCNT(data))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::DIVCNT, arm9ptr->divEngine.readDIVCNT(),
+                               arm9ptr->divEngine.writeDIVCNT(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::DIV_NUMER_L,
+                               arm9ptr->divEngine.readDIV_NUMER_L(),
+                               arm9ptr->divEngine.writeDIV_NUMER_L(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::DIV_NUMER_H,
+                               arm9ptr->divEngine.readDIV_NUMER_H(),
+                               arm9ptr->divEngine.writeDIV_NUMER_H(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::DIV_DENOM_L,
+                               arm9ptr->divEngine.readDIV_DENOM_L(),
+                               arm9ptr->divEngine.writeDIV_DENOM_L(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::DIV_DENOM_H,
+                               arm9ptr->divEngine.readDIV_DENOM_H(),
+                               arm9ptr->divEngine.writeDIV_DENOM_H(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::SQRTCNT, arm9ptr->sqrtEngine.readSQRTCNT(),
+                               arm9ptr->sqrtEngine.writeSQRTCNT(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::SQRT_PARAM_L,
+                               arm9ptr->sqrtEngine.readSQRT_PARAM_L(),
+                               arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val))
+        IOMAP_CASE_WRITE16_RMW(ARM9IOMemoryAddress::SQRT_PARAM_H,
+                               arm9ptr->sqrtEngine.readSQRT_PARAM_H(),
+                               arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val))
         default:
             arm9ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM9 IO 16-bit write at " << hexString(addr));
@@ -1202,274 +447,32 @@ void Interconnect::write8IOARM9(uint32_t addr, uint8_t data) {
     ARM946ES* arm9ptr = (ARM946ES*)arm9;
     // IO memory map.
     switch (addr) {
-        case ARM9IOMemoryAddress::IME: {
-            uint32_t val = arm9ptr->readIME();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->writeIME(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IME + 1: {
-            uint32_t val = arm9ptr->readIME();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->writeIME(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IME + 2: {
-            uint32_t val = arm9ptr->readIME();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->writeIME(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IME + 3: {
-            uint32_t val = arm9ptr->readIME();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->writeIME(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IE: {
-            uint32_t val = arm9ptr->readIE();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->writeIE(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IE + 1: {
-            uint32_t val = arm9ptr->readIE();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->writeIE(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IE + 2: {
-            uint32_t val = arm9ptr->readIE();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->writeIE(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IE + 3: {
-            uint32_t val = arm9ptr->readIE();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->writeIE(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IF: {
-            uint32_t val = arm9ptr->readIF();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->writeIF(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IF + 1: {
-            uint32_t val = arm9ptr->readIF();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->writeIF(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IF + 2: {
-            uint32_t val = arm9ptr->readIF();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->writeIF(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::IF + 3: {
-            uint32_t val = arm9ptr->readIF();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->writeIF(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::WRAMCNT: {
-            arm9ptr->writeWRAMCNT(data);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIVCNT: {
-            uint32_t val = arm9ptr->divEngine.readDIVCNT();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->divEngine.writeDIVCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 1: {
-            uint32_t val = arm9ptr->divEngine.readDIVCNT();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->divEngine.writeDIVCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIVCNT();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->divEngine.writeDIVCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIVCNT + 3: {
-            uint32_t val = arm9ptr->divEngine.readDIVCNT();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->divEngine.writeDIVCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_L();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->divEngine.writeDIV_NUMER_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 1: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_L();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->divEngine.writeDIV_NUMER_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_L();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->divEngine.writeDIV_NUMER_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_L + 3: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_L();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->divEngine.writeDIV_NUMER_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_H();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->divEngine.writeDIV_NUMER_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 1: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_H();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->divEngine.writeDIV_NUMER_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_H();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->divEngine.writeDIV_NUMER_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_NUMER_H + 3: {
-            uint32_t val = arm9ptr->divEngine.readDIV_NUMER_H();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->divEngine.writeDIV_NUMER_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_L();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->divEngine.writeDIV_DENOM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 1: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_L();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->divEngine.writeDIV_DENOM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_L();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->divEngine.writeDIV_DENOM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_L + 3: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_L();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->divEngine.writeDIV_DENOM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_H();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->divEngine.writeDIV_DENOM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 1: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_H();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->divEngine.writeDIV_DENOM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 2: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_H();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->divEngine.writeDIV_DENOM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::DIV_DENOM_H + 3: {
-            uint32_t val = arm9ptr->divEngine.readDIV_DENOM_H();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->divEngine.writeDIV_DENOM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRTCNT: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRTCNT();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->sqrtEngine.writeSQRTCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 1: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRTCNT();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->sqrtEngine.writeSQRTCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 2: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRTCNT();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->sqrtEngine.writeSQRTCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRTCNT + 3: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRTCNT();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->sqrtEngine.writeSQRTCNT(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 1: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 2: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_L + 3: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_L();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-            writeBits(val, (uint32_t)data, 0, 7);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 1: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-            writeBits(val, (uint32_t)data, 8, 15);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 2: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-            writeBits(val, (uint32_t)data, 16, 23);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val);
-            break;
-        }
-        case ARM9IOMemoryAddress::SQRT_PARAM_H + 3: {
-            uint32_t val = arm9ptr->sqrtEngine.readSQRT_PARAM_H();
-            writeBits(val, (uint32_t)data, 24, 31);
-            arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val);
-            break;
-        }
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::IME, arm9ptr->readIME(), arm9ptr->writeIME(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::IE, arm9ptr->readIE(), arm9ptr->writeIE(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::IF, 0u, arm9ptr->writeIF(val))
+        IOMAP_CASE(ARM9IOMemoryAddress::WRAMCNT, arm9ptr->writeWRAMCNT(data))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::DIVCNT, arm9ptr->divEngine.readDIVCNT(),
+                              arm9ptr->divEngine.writeDIVCNT(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::DIV_NUMER_L,
+                              arm9ptr->divEngine.readDIV_NUMER_L(),
+                              arm9ptr->divEngine.writeDIV_NUMER_L(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::DIV_NUMER_H,
+                              arm9ptr->divEngine.readDIV_NUMER_H(),
+                              arm9ptr->divEngine.writeDIV_NUMER_H(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::DIV_DENOM_L,
+                              arm9ptr->divEngine.readDIV_DENOM_L(),
+                              arm9ptr->divEngine.writeDIV_DENOM_L(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::DIV_DENOM_H,
+                              arm9ptr->divEngine.readDIV_DENOM_H(),
+                              arm9ptr->divEngine.writeDIV_DENOM_H(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::SQRTCNT, arm9ptr->sqrtEngine.readSQRTCNT(),
+                              arm9ptr->sqrtEngine.writeSQRTCNT(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::SQRT_PARAM_L,
+                              arm9ptr->sqrtEngine.readSQRT_PARAM_L(),
+                              arm9ptr->sqrtEngine.writeSQRT_PARAM_L(val))
+        IOMAP_CASE_WRITE8_RMW(ARM9IOMemoryAddress::SQRT_PARAM_H,
+                              arm9ptr->sqrtEngine.readSQRT_PARAM_H(),
+                              arm9ptr->sqrtEngine.writeSQRT_PARAM_H(val))
         default:
             arm9ptr->DEBUG_pauseExecution();
             LogError("Unsupported ARM9 IO 8-bit write at " << hexString(addr));
