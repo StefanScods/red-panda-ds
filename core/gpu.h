@@ -23,6 +23,42 @@ constexpr uint16_t TOTAL_SCANLINES = VISIBLE_SCANLINES + HIDDEN_SCANLINES;
 constexpr uint32_t DOTS_PER_FRAME = TOTAL_SCANLINES * DOTS_PER_SCANLINE;
 constexpr uint32_t CYCLES_PER_FRAME = DOTS_PER_FRAME * CYCLES_PER_DOT;
 
+namespace NDS_GPUFrameState {
+enum NDS_GPUFrameState : uint32_t {
+    DrawStart = 0,
+    Draw,
+    HBlankStart,
+    HBlank,
+    VBlankStart,
+    VBlank,
+};
+}  // namespace NDS_GPUFrameState
+
+// ==================================================================================================
+// Control Regs.
+// ==================================================================================================
+class NDS_GPU_DISPSTAT {
+private:
+    bool hBlank;
+    bool vBlank;
+    bool vCountComp;
+    uint8_t vBlankIRQEnable;
+    uint8_t hBlankIRQEnable;
+    uint8_t vCountCompIRQEnable;
+    uint16_t vCountCompSetting;
+
+public:
+    /**
+     * @brief Set all vars back to their initial value.
+     */
+    void reset();
+
+    // Accessors.
+    uint16_t read() const;
+    void write(uint16_t data);
+
+    friend class NDS_GPU;
+};
 // ==================================================================================================
 // NDS GPU.
 // ==================================================================================================
@@ -36,8 +72,10 @@ private:
     uint32_t currentDot = 0;
     cycles currentCycle = 0;
     cycles targetCycle = 0;
+    NDS_GPUFrameState::NDS_GPUFrameState state;
 
     // Internal registers.
+    NDS_GPU_DISPSTAT DISPSTAT;
     uint16_t VCOUNT;
 
 public:
@@ -82,6 +120,8 @@ public:
     void renderDot();
 
     // Internal register accessors.
+    uint16_t readDISPSTAT() { return DISPSTAT.read(); }
+    void writeDISPSTAT(uint16_t data) { DISPSTAT.write(data); }
     uint16_t readVCOUNT() { return VCOUNT; }
 };
 

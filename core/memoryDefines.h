@@ -69,48 +69,48 @@ enum ARM9MemoryRegionNum {
 // Use 0u as 'read' for write-1-to-clear registers such as IF.
 // ==================================================================================================
 #define IOMAP_CASE(addr, expr) \
-    case addr: {            \
-        return (expr);      \
+    case addr: {               \
+        return (expr);         \
     }
 
 #define IOMAP_CASE_WRITE_PAIR(addr, first, second) \
-    case addr: {                             \
-        first;                               \
-        second;                              \
-        break;                               \
+    case addr: {                                   \
+        first;                                     \
+        second;                                    \
+        break;                                     \
     }
 
-#define IOMAP_CASE_READ16_32BIT(addr, expr)    \
-    case addr: {                         \
-        return readBits((expr), 0, 15);  \
-    }                                    \
-    case (addr) + 2: {                   \
-        return readBits((expr), 16, 31); \
+#define IOMAP_CASE_READ16_32BIT(addr, expr) \
+    case addr: {                            \
+        return readBits((expr), 0, 15);     \
+    }                                       \
+    case (addr) + 2: {                      \
+        return readBits((expr), 16, 31);    \
     }
 
-#define IOMAP_CASE_READ8_32BIT(addr, expr)     \
-    case addr: {                         \
-        return readBits((expr), 0, 7);   \
-    }                                    \
-    case (addr) + 1: {                   \
-        return readBits((expr), 8, 15);  \
-    }                                    \
-    case (addr) + 2: {                   \
-        return readBits((expr), 16, 23); \
-    }                                    \
-    case (addr) + 3: {                   \
-        return readBits((expr), 24, 31); \
+#define IOMAP_CASE_READ8_32BIT(addr, expr) \
+    case addr: {                           \
+        return readBits((expr), 0, 7);     \
+    }                                      \
+    case (addr) + 1: {                     \
+        return readBits((expr), 8, 15);    \
+    }                                      \
+    case (addr) + 2: {                     \
+        return readBits((expr), 16, 23);   \
+    }                                      \
+    case (addr) + 3: {                     \
+        return readBits((expr), 24, 31);   \
     }
 
-#define IOMAP_CASE_READ8_16BIT(addr, expr)    \
-    case addr: {                        \
-        return readBits((expr), 0, 7);  \
-    }                                   \
-    case (addr) + 1: {                  \
-        return readBits((expr), 8, 15); \
+#define IOMAP_CASE_READ8_16BIT(addr, expr) \
+    case addr: {                           \
+        return readBits((expr), 0, 7);     \
+    }                                      \
+    case (addr) + 1: {                     \
+        return readBits((expr), 8, 15);    \
     }
 
-#define IOMAP_CASE_WRITE16_RMW(addr, read, write)                       \
+#define IOMAP_CASE_WRITE16_RMW(addr, read, write)                 \
     case addr: {                                                  \
         auto val = (read);                                        \
         writeBits(val, static_cast<decltype(val)>(data), 0, 15);  \
@@ -124,7 +124,7 @@ enum ARM9MemoryRegionNum {
         break;                                                    \
     }
 
-#define IOMAP_CASE_WRITE8_RMW_16BIT(addr, read, write)                 \
+#define IOMAP_CASE_WRITE8_RMW_16BIT(addr, read, write)           \
     case addr: {                                                 \
         auto val = (read);                                       \
         writeBits(val, static_cast<decltype(val)>(data), 0, 7);  \
@@ -138,7 +138,7 @@ enum ARM9MemoryRegionNum {
         break;                                                   \
     }
 
-#define IOMAP_CASE_WRITE8_RMW(addr, read, write)                        \
+#define IOMAP_CASE_WRITE8_RMW(addr, read, write)                  \
     case addr: {                                                  \
         auto val = (read);                                        \
         writeBits(val, static_cast<decltype(val)>(data), 0, 7);   \

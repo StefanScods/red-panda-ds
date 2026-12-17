@@ -11,6 +11,7 @@ namespace Core {
 
 namespace ARM7IOMemoryAddress {
 enum ARM7IOMemoryAddress : uint32_t {
+    DISPSTAT = 0x4000004,
     VCOUNT = 0x4000006,
     DMA0SAD = 0x40000B0,
     DMA0DAD = 0x40000B4,
@@ -57,6 +58,7 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
     addr &= ~0x3;
     // IO memory map.
     switch (addr) {
+        case ARM7IOMemoryAddress::DISPSTAT:
         case ARM7IOMemoryAddress::VCOUNT:
         case ARM7IOMemoryAddress::DMA0SAD:
         case ARM7IOMemoryAddress::DMA0DAD:
@@ -163,6 +165,7 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
     // IO memory map.
     switch (addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::VCOUNT, gpu->readVCOUNT())
+        IOMAP_CASE(ARM7IOMemoryAddress::DISPSTAT, gpu->readDISPSTAT())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::DMA0SAD, arm7ptr->readDMASourceAddress(0))
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::DMA0DAD, arm7ptr->readDMADestAddress(0))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0CNT_L, arm7ptr->readDMAControl(0, true))
@@ -211,6 +214,7 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
     // IO memory map.
     switch (addr) {
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::VCOUNT, gpu->readVCOUNT())
+        IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::DISPSTAT, gpu->readDISPSTAT())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::DMA0SAD, arm7ptr->readDMASourceAddress(0))
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::DMA0DAD, arm7ptr->readDMADestAddress(0))
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::DMA0CNT_L, arm7ptr->readDMAControl(0, true))
@@ -311,6 +315,7 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
     addr &= ~0x1;
     // IO memory map.
     switch (addr) {
+        IOMAP_CASE(ARM7IOMemoryAddress::DISPSTAT, gpu->writeDISPSTAT(data))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0CNT_L, arm7ptr->writeDMAControl(0, data, true))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0CNT_H, arm7ptr->writeDMAControl(0, data, false))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA1CNT_L, arm7ptr->writeDMAControl(1, data, true))
@@ -353,6 +358,8 @@ void Interconnect::write8IOARM7(uint32_t addr, uint8_t data) {
                               arm7ptr->writeDMASourceAddress(0, val))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::DMA0DAD, arm7ptr->readDMADestAddress(0),
                               arm7ptr->writeDMADestAddress(0, val))
+        IOMAP_CASE_WRITE8_RMW_16BIT(ARM7IOMemoryAddress::DISPSTAT, gpu->readDISPSTAT(),
+                                    gpu->writeDISPSTAT(val))
         IOMAP_CASE_WRITE8_RMW_16BIT(ARM7IOMemoryAddress::DMA0CNT_L,
                                     arm7ptr->readDMAControl(0, true),
                                     arm7ptr->writeDMAControl(0, val, true))
