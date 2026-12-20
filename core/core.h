@@ -15,6 +15,7 @@
 #include "gpu.h"
 #include "interconnect.h"
 #include "lcd.h"
+#include "controller.h"
 
 namespace RedPandaDS {
 namespace Core {
@@ -50,6 +51,7 @@ public:
     NDS_GPU* getNDS_GPU() const { return gpu; }
     NDS_LCD* getNDS_LCD() const { return ndsLCD; }
     NDS_Cartridge* getNDS_Cartridge() const { return ndsCartridge; }
+    NDS_Controller* getNDS_Controller() const { return ndsController; }
 
     /**
      * @brief Initializes the core.
@@ -180,6 +182,7 @@ private:
     NDS_LCD* ndsLCD = nullptr;
     NDS_GPU* gpu = nullptr;
     NDS_Cartridge* ndsCartridge = nullptr;
+    NDS_Controller*  ndsController= nullptr;
     NDS_Firmware* ndsFirmware = nullptr;
 
     // Callbacks.

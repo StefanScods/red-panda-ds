@@ -21,6 +21,7 @@ set(EMU_CORE_SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/bios.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/busContention.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/cartridge.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/controller.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/cpu.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/debugger.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/dma.cpp
@@ -28,6 +29,7 @@ set(EMU_CORE_SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/gpu.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/interconnect.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/lcd.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/rtc.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/spi.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/sound.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/timer.cpp

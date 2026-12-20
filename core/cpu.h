@@ -7,6 +7,7 @@
 
 #include "bios.h"
 #include "dma.h"
+#include "rtc.h"
 #include "sound.h"
 #include "spi.h"
 #include "timer.h"
@@ -1346,6 +1347,7 @@ private:
     ARM7TDMI_SPIController spi{this};
     ARM7TDMI_SoundSubsystem sound;
     ARM7TDMI_RCNT RCNT;
+    ARM7TDMI_RealTimeClock rtc;
 
 public:
     ARM7TDMI(BIOS* d_bios);
@@ -1367,6 +1369,8 @@ public:
     void writeSPIDATA(uint16_t data) { spi.writeSPIDATA(data); }
     uint16_t readRCNT() { return RCNT.read(); }
     void writeRCNT(uint16_t data) { RCNT.write(data); }
+    uint16_t readRTC() { return rtc.read(); }
+    void writeRTC(uint16_t data) { rtc.write(data); }
 
     // Function overrides.
     void reset() override;

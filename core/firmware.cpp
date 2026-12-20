@@ -51,12 +51,12 @@ NDS_Firmware::NDS_Firmware() : SPIDevice(SPIDeviceType::Firmware) {
 }
 // ==================================================================================================
 NDS_Firmware::~NDS_Firmware() {
-    DELETE_DYNAMIC_ARRAY_POINTER(userSettingsMem);
+    DELETE_DYNAMIC_ARRAY_POINTER(firmware);
 }
 // ==================================================================================================
 bool NDS_Firmware::init() {
-    userSettingsMem = new uint8_t[FIRMWARE_USER_SETTINGS_SIZE * 2];
-    if (userSettingsMem == nullptr) {
+    firmware = new uint8_t[FIRMWARE_SIZE];
+    if (firmware == nullptr) {
         return false;
     }
     return true;
@@ -69,9 +69,27 @@ void NDS_Firmware::reset() {
     paramIdx = 0;
     resultIdx = 0;
 
+    writeEnableLatch = false;
+    busy = false;
+
     // Set the firmware memory.
-    userSettings.populateFirmwareMem(userSettingsMem, 0);
-    userSettings.populateFirmwareMem(userSettingsMem + FIRMWARE_USER_SETTINGS_SIZE, 1);
+    std::memset(firmware, 0, FIRMWARE_SIZE);
+    firmware[0x1d] = 0xFF;
+    firmware[0x20] = USER_SETTINGS_LOCATION_L;
+    firmware[0x21] = USER_SETTINGS_LOCATION_H;
+    firmware[0x2C] = CONFIG_LENGTH_L;
+    firmware[0x2D] = CONFIG_LENGTH_H;
+    std::memcpy(&firmware[0x36], DEFAULT_WIFI_MAC_ADDRESS, 6);
+    firmware[0x3C] = 0xFE;
+    firmware[0x3D] = 0x3F;
+    userSettings.populateFirmwareMem(firmware + 0x03FE00, 0);
+    userSettings.populateFirmwareMem(firmware + 0x03FE00 + FIRMWARE_USER_SETTINGS_SIZE, 1);
+
+    // Do CRCs after writing all the other data.
+    uint16_t wifiHeaderCRC = getCRC16(firmware + 0x2C, CONFIG_LENGTH, 0);
+    // TODO!!! Support WIFI, by doing an invalid CRC, bootup skips wifi related stuff.
+    // firmware[0x2A] = wifiHeaderCRC & 0xFF;
+    // firmware[0x2B] = (wifiHeaderCRC >> 8) & 0xFF;
 }
 // ==================================================================================================
 void NDS_Firmware::startTransaction() {
@@ -91,63 +109,12 @@ void NDS_Firmware::endTransaction() {
 // Read Memory Map.
 // ==================================================================================================
 uint8_t NDS_Firmware::read(uint32_t address) {
-    LogDebug("NDS Firmware Read: " << PrintHex(address));
-    if (address >= 0x000000 && address <= 0x000029) return read_header(address);
-    if (address >= 0x00002A && address <= 0x0001FF) return read_wifiCalibration(address);
-    if (address >= 0x03FE00 && address <= 0x03FFFF) return read_user(address);
-
-    LogError("Unsupportred NDS Firmware read at address : " << PrintHex(address));
-    return INVALID_MEM_8BIT;
-}
-// ==================================================================================================
-uint8_t NDS_Firmware::read_header(uint32_t address) {
-    switch (address) {
-        // Console type
-        case 0x1d:
-            return 0xFF;  // For nds.
-        // User Settings Offset (div8)
-        case 0x20:
-            return USER_SETTINGS_LOCATION_L;
-        case 0x21:
-            return USER_SETTINGS_LOCATION_H;
-        default:
-            break;
-    }
-    LogError("Unsupportred NDS Firmware read (header) at address : " << PrintHex(address));
-    return INVALID_MEM_8BIT;
-}
-// ==================================================================================================
-uint8_t NDS_Firmware::read_wifiCalibration(uint32_t address) {
-    switch (address) {
-        // 48bit MAC address
-        case 0x36:
-        case 0x37:
-        case 0x38:
-        case 0x39:
-        case 0x3A:
-        case 0x3B:
-            return DEFAULT_WIFI_MAC_ADDRESS[address - 0x36];
-        // list of enabled channels
-        case 0x3C:
-            return 0xFE;
-        case 0x3D:
-            return 0x3F;
-
-        default:
-            break;
-    }
-    LogError(
-        "Unsupportred NDS Firmware read (wifi calibration) at address : " << PrintHex(address));
-    return INVALID_MEM_8BIT;
-}
-// ==================================================================================================
-uint8_t NDS_Firmware::read_user(uint32_t address) {
-    if (address < 0x03FE00 || address > 0x03FFFF) {
-        LogError("Unsupportred NDS Firmware read (user) at address : " << PrintHex(address));
+    if (address >= FIRMWARE_SIZE) {
+        LogError("Unsupportred NDS Firmware read at address : " << PrintHex(address));
         return INVALID_MEM_8BIT;
     }
-    address = address - 0x03FE00;
-    return userSettingsMem[address];
+    LogDebug("NDS Firmware Read: " << PrintHex(address));
+    return firmware[address];
 }
 // ==================================================================================================
 // Write Memory Map.
@@ -167,6 +134,11 @@ uint8_t NDS_Firmware::state_PARAM(uint8_t value) {
             if (paramIdx == 3) state = NDS_FirmwareState::SERVE;
             break;
 
+        case 0x05:  // RDSR Read Status Register
+            // Go straight to serve.
+            state = NDS_FirmwareState::SERVE;
+            return state_SERVE(value);
+
         default:
             LogError("Unsupported NDS Firmware SPI command: " << PrintHex(commandByte));
     }
@@ -178,6 +150,9 @@ uint8_t NDS_Firmware::state_SERVE(uint8_t value) {
     switch (commandByte) {
         case 0x03:  // Read
             return read(addressParam + (resultIdx - 1));
+
+        case 0x05:  // RDSR Read Status Register
+            return (writeEnableLatch << 1) | (busy);
 
         default:
             LogError("Unsupported NDS Firmware SPI command: " << PrintHex(commandByte));

@@ -4,6 +4,7 @@
 
 #include "cpu.h"
 #include "gpu.h"
+#include "controller.h"
 
 // Control print statements.
 #define LOG_LEVEL 2
@@ -68,6 +69,10 @@ void Interconnect::bindARM9(ARM* cpu) {
 void Interconnect::bindGPU(NDS_GPU* d_gpu) {
     gpu = d_gpu;
     gpu->connectToInterconnect(this);
+}
+// ==================================================================================================
+void Interconnect::bindController(NDS_Controller* d_controller) {
+    controller = d_controller;
 }
 // ==================================================================================================
 uint32_t Interconnect::read32ARM7(uint32_t addr, bool forceSafe) {

@@ -151,6 +151,7 @@ void ARM7TDMI::reset() {
     spi.reset();
     sound.reset();
     RCNT.reset();
+    rtc.reset();
 
     // Inital SP values.
     reg[SP_REGISTER_NUM] = 0x0380FD80;
