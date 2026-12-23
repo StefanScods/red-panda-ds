@@ -44,7 +44,11 @@ cycles ARM::THUMB_B_COND(uint32_t instruct) {
 // ==================================================================================================
 cycles ARM::THUMB_BX(uint32_t instruct) {
     uint8_t Rm = readBits(instruct, 3, 6);
-    branch(*activeRegs[Rm]);
+    uint32_t target = *activeRegs[Rm];
+    if (Rm == PC_REGISTER_NUM) {
+        target &= ~2u;
+    }
+    branch(target);
     return 1;  // An instruction prefetch occurs at the same time as the operation. Branch will
                // trigger one non-sequential + a sequential code read on the following fetches.
 }
@@ -58,7 +62,7 @@ cycles ARM::THUMB_BLX_REG(uint32_t instruct) {
 }
 cycles ARM::THUMB_BLX_IMM(uint32_t instruct) {
     uint32_t pcVal = pc();
-    lr() = pcVal - 2 | 0b1;  // Point to the previous instruction in thumb mode.
+    lr() = pcVal | 0b1;  // Point to the previous instruction in thumb mode.
     bool S = readBit(instruct, 26);
     bool I1 = !(readBit(instruct, 13) ^ S);
     bool I2 = !(readBit(instruct, 11) ^ S);

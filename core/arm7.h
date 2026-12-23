@@ -48,6 +48,10 @@ private:
     ARM7TDMI_RCNT RCNT;
     ARM7TDMI_RealTimeClock rtc;
 
+    // Move these into more relevent subclasses later.
+    bool enableWifi;
+    bool enableSpeakers;
+
 public:
     ARM7TDMI(BIOS* d_bios);
     ~ARM7TDMI();
@@ -70,6 +74,8 @@ public:
     void writeRCNT(uint16_t data) { RCNT.write(data); }
     uint16_t readRTC() { return rtc.read(); }
     void writeRTC(uint16_t data) { rtc.write(data); }
+    uint32_t readPOWCNT2();
+    void writePOWCNT2(uint32_t data);
 
     // Function overrides.
     void reset() override;

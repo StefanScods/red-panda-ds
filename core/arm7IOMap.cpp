@@ -48,6 +48,7 @@ enum ARM7IOMemoryAddress : uint32_t {
     IE = 0x04000210,
     IF = 0x04000214,
     POSTFLG = 0x04000300,
+    POWCNT2 = 0x04000304,
     SOUNDCNT = 0x04000500,
     SOUNDBIAS = 0x04000504,
     IPCFIFORECV = 0x4100000,
@@ -97,6 +98,7 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::IE:
         case ARM7IOMemoryAddress::IF:
         case ARM7IOMemoryAddress::POSTFLG:
+        case ARM7IOMemoryAddress::POWCNT2:
         case ARM7IOMemoryAddress::SOUNDCNT:
         case ARM7IOMemoryAddress::SOUNDBIAS:
         case ARM7IOMemoryAddress::IPCFIFORECV:
@@ -151,6 +153,7 @@ uint32_t Interconnect::read32IOARM7(uint32_t addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::IE, arm7ptr->readIE())
         IOMAP_CASE(ARM7IOMemoryAddress::IF, arm7ptr->readIF())
         IOMAP_CASE(ARM7IOMemoryAddress::POSTFLG, arm7ptr->postBoot)
+        IOMAP_CASE(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2())
         IOMAP_CASE(ARM7IOMemoryAddress::SOUNDCNT, arm7ptr->sound.readSOUNDCNT())
         IOMAP_CASE(ARM7IOMemoryAddress::SOUNDBIAS, arm7ptr->sound.readSOUNDBIAS())
         IOMAP_CASE(ARM7IOMemoryAddress::IPCFIFORECV, arm7ptr->readIPCFIFORECV())
@@ -205,6 +208,7 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::IF, arm7ptr->readIF())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::POSTFLG,
                                 static_cast<uint32_t>(arm7ptr->postBoot))
+        IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::SOUNDCNT, arm7ptr->sound.readSOUNDCNT())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::SOUNDBIAS, arm7ptr->sound.readSOUNDBIAS())
         default:
@@ -253,6 +257,7 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::IF, arm7ptr->readIF())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::POSTFLG,
                                static_cast<uint32_t>(arm7ptr->postBoot))
+        IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::SOUNDCNT, arm7ptr->sound.readSOUNDCNT())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::SOUNDBIAS, arm7ptr->sound.readSOUNDBIAS())
         default:
@@ -304,6 +309,7 @@ void Interconnect::write32IOARM7(uint32_t addr, uint32_t data) {
         IOMAP_CASE(ARM7IOMemoryAddress::IPCSYNC, arm7ptr->writeIPCSYNC(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IPCFIFOCNT, arm7ptr->writeIPCFIFOCNT(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IPCFIFOSEND, arm7ptr->writeIPCFIFOSEND(data))
+        IOMAP_CASE(ARM7IOMemoryAddress::POWCNT2, arm7ptr->writePOWCNT2(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IME, arm7ptr->writeIME(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IE, arm7ptr->writeIE(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IF, arm7ptr->writeIF(data))
@@ -345,6 +351,8 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
         IOMAP_CASE(ARM7IOMemoryAddress::SPIDATA, arm7ptr->writeSPIDATA(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IPCSYNC, arm7ptr->writeIPCSYNC(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IPCFIFOCNT, arm7ptr->writeIPCFIFOCNT(data))
+        IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2(),
+                               arm7ptr->writePOWCNT2(data))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::IME, arm7ptr->readIME(), arm7ptr->writeIME(val))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::IE, arm7ptr->readIE(), arm7ptr->writeIE(val))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::IF, 0u, arm7ptr->writeIF(val))
@@ -402,6 +410,8 @@ void Interconnect::write8IOARM7(uint32_t addr, uint8_t data) {
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::DMA3DAD, arm7ptr->readDMADestAddress(3),
                               arm7ptr->writeDMADestAddress(3, val))
         IOMAP_CASE(ARM7IOMemoryAddress::IPCSYNC, arm7ptr->writeIPCSYNC(data))
+        IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2(),
+                              arm7ptr->writePOWCNT2(data))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::IME, arm7ptr->readIME(), arm7ptr->writeIME(val))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::IE, arm7ptr->readIE(), arm7ptr->writeIE(val))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::IF, 0u, arm7ptr->writeIF(val))

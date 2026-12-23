@@ -590,7 +590,7 @@ TEST_F(TestCPU_THUMB_BranchInstructions_BLX_WIDE, BL_Thumb_Imm_Relative_Forward)
     uint32_t expectedTarget = start + 0x100;
 
     ASSERT_EQ(arm9.readReg(PC_REGISTER_NUM), expectedTarget);
-    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 3);
+    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 5);
     ASSERT_EQ(arm9.getThumbMode(), 1);
 }
 /**
@@ -611,7 +611,7 @@ TEST_F(TestCPU_THUMB_BranchInstructions_BLX_WIDE, BL_Thumb_Imm_Relative_Backward
     uint32_t expectedTarget = start - 0x100;
 
     ASSERT_EQ(arm9.readReg(PC_REGISTER_NUM), expectedTarget);
-    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 3);
+    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 5);
     ASSERT_EQ(arm9.getThumbMode(), 1);
 }
 /**
@@ -632,7 +632,7 @@ TEST_F(TestCPU_THUMB_BranchInstructions_BLX_WIDE, BLX_Thumb_Imm_Relative_Forward
     uint32_t expectedTarget = (start + 0x100) & ~1u;  // force ARM alignment
 
     ASSERT_EQ(arm9.readReg(PC_REGISTER_NUM), expectedTarget);
-    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 3);
+    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 5);
     ASSERT_EQ(arm9.getThumbMode(), 0);
 }
 /**
@@ -653,6 +653,6 @@ TEST_F(TestCPU_THUMB_BranchInstructions_BLX_WIDE, BLX_Thumb_Imm_Relative_Backwar
     uint32_t expectedTarget = (start - 0x100) & ~1u;
 
     ASSERT_EQ(arm9.readReg(PC_REGISTER_NUM), expectedTarget);
-    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 3);
+    ASSERT_EQ(arm9.readReg(LR_REGISTER_NUM), start + 5);
     ASSERT_EQ(arm9.getThumbMode(), 0);
 }

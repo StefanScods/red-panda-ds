@@ -58,6 +58,7 @@ cycles ARM::THUMB_STRB(uint32_t srcReg, uint32_t baseReg, uint32_t offset) {
 cycles ARM::THUMB_LDR(uint32_t desReg, uint32_t baseReg, uint32_t offset) {
     LogDebug("Executing LDR");
     uint32_t address = *activeRegs[baseReg];
+    if (baseReg == PC_REGISTER_NUM) address &= ~0x2;
     uint32_t targetAddress = address + offset;
     busPayload payload = readBus(targetAddress, 32);
     *activeRegs[desReg] = payload.data;

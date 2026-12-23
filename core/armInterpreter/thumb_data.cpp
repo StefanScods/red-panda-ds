@@ -517,7 +517,7 @@ cycles ARM::THUMB_ADR(uint32_t instruct) {
     LogDebug("Executing ADR");
     uint32_t Rd = readBits(instruct, 8, 10);
     uint32_t imm8 = readBits(instruct, 0, 7);
-    uint32_t result = pc() + (imm8 << 2);
+    uint32_t result = (pc() & ~2u) + (imm8 << 2);
     *activeRegs[Rd] = result;
     fixupIfTargetingPC(Rd, false);
     return 1;  // One I cycle.

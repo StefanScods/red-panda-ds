@@ -425,8 +425,8 @@ uint32_t Interconnect::read32ARM9(uint32_t addr, bool forceSafe) {
         case (ARM9MemoryRegionNum::GBAROM1):
         case (ARM9MemoryRegionNum::GBAROM2): {
             LogDebug("GBA ROM - 32 bit read at " << hexString(addr) << ": "
-                                                 << "0xFFFF (No Cartrige)");
-            return 0xFFFF;
+                                                 << "0xFFFFFFFF (No Cartrige)");
+            return 0xFFFFFFFF;
         }
         case (ARM9MemoryRegionNum::BIOS): {
             return arm9->bios->read32(addr & ARM9_BIOS_MASK);
@@ -500,8 +500,8 @@ uint16_t Interconnect::read16ARM9(uint32_t addr, bool forceSafe) {
         case (ARM9MemoryRegionNum::GBAROM1):
         case (ARM9MemoryRegionNum::GBAROM2): {
             LogDebug("GBA ROM - 16 bit read at " << hexString(addr) << ": "
-                                                 << "0xFF (No Cartrige)");
-            return 0xFF;
+                                                 << "0xFFFF (No Cartrige)");
+            return 0xFFFF;
         }
         case (ARM9MemoryRegionNum::BIOS): {
             return arm9->bios->read16(addr & ARM9_BIOS_MASK);
@@ -573,8 +573,8 @@ uint8_t Interconnect::read8ARM9(uint32_t addr, bool forceSafe) {
         }
         case (ARM9MemoryRegionNum::GBAROM1):
         case (ARM9MemoryRegionNum::GBAROM2): {
-            LogDebug("GBA ROM - 8 bit read at " << hexString(addr) << ": " << "0xF (No Cartrige)");
-            return 0xF;
+            LogDebug("GBA ROM - 8 bit read at " << hexString(addr) << ": " << "0xFF (No Cartrige)");
+            return 0xFF;
         }
         case (ARM9MemoryRegionNum::BIOS): {
             return arm9->bios->read8(addr & ARM9_BIOS_MASK);
