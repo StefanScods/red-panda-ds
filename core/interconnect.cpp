@@ -2,9 +2,9 @@
 
 #include <cstring>
 
+#include "controller.h"
 #include "cpu.h"
 #include "gpu.h"
-#include "controller.h"
 
 // Control print statements.
 #define LOG_LEVEL 2

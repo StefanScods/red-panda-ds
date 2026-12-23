@@ -43,7 +43,6 @@ void ARM7TDMI_RealTimeClock::reset() {
     bitIndex = 0;
     byteIndex = 0;
     regIndex = 0;
-    msbFirst = false;
     pendingCommit = false;
     timeOffset = 0;
 
@@ -132,9 +131,16 @@ void ARM7TDMI_RealTimeClock::commitDateTime(bool fullDate) {
     if (localTime.tm_mon < 0 || localTime.tm_mon > 11 || localTime.tm_mday < 1 ||
         localTime.tm_mday > 31 || localTime.tm_hour > 23 || localTime.tm_min > 59 ||
         localTime.tm_sec > 59) {
-        LogError("Ignoring invalid RTC date/time write");
+        LogError("Ignoring invalid RTC date/time write: "
+                 << localTime.tm_year + 1900 << "-" << localTime.tm_mon + 1 << "-"
+                 << localTime.tm_mday << " " << localTime.tm_hour << ":" << localTime.tm_min << ":"
+                 << localTime.tm_sec);
         return;
     }
+
+    LogDebug("Commited RTC date/time: " << localTime.tm_year + 1900 << "-" << localTime.tm_mon + 1
+                                        << "-" << localTime.tm_mday << " " << localTime.tm_hour
+                                        << ":" << localTime.tm_min << ":" << localTime.tm_sec);
 
     const std::time_t target = std::mktime(&localTime);
     if (target == static_cast<std::time_t>(-1)) return;
@@ -180,6 +186,7 @@ void ARM7TDMI_RealTimeClock::write(uint16_t data) {
 
     const bool selectRising = !prev_select && select;
     const bool clkRising = !prev_clk && clk;
+    const bool clkFalling = prev_clk && !clk;
 
     // Select low ends any transfer.
     if (!select) {
@@ -209,15 +216,10 @@ void ARM7TDMI_RealTimeClock::write(uint16_t data) {
             // Command is finished.
             bitIndex = 0;
 
-            // The command is 0110 + 3 register bits + R/W. Games send it either LSB first (0110
-            // comes first on the wire) or MSB first (0110 comes last), so accept both.
+            // The command is 0110 + 3 register bits + R/W. Games send it either LSB first.
             uint8_t cmd = 0;
             if (readBits(shiftReg, 0, 3) == 0b0110) {
-                msbFirst = false;
                 cmd = shiftReg;
-            } else if (readBits(shiftReg, 4, 7) == 0b0110) {
-                msbFirst = true;
-                cmd = reverseBits(shiftReg);
             } else {
                 // Detect a bad command.
                 LogError("Bad RTC command: " << PrintHex(shiftReg));
@@ -242,16 +244,11 @@ void ARM7TDMI_RealTimeClock::write(uint16_t data) {
 
         case RealTimeClockState::Read: {
             if (ioDir) return;
-            if (!clkRising) return;
+            if (!clkFalling) return;
 
             // RTC drives SIO.
-            if (msbFirst) {
-                io = readBit(shiftReg, 7);
-                shiftReg <<= 1;
-            } else {
-                io = readBit(shiftReg, 0);
-                shiftReg >>= 1;
-            }
+            io = readBit(shiftReg, 0);
+            shiftReg >>= 1;
             if (++bitIndex < 8) return;
             // Move to the next byte.
             bitIndex = 0;
@@ -269,7 +266,8 @@ void ARM7TDMI_RealTimeClock::write(uint16_t data) {
             if (++bitIndex < 8) return;
             // Move to the next byte.
             bitIndex = 0;
-            writeRegByte(regIndex, byteIndex, msbFirst ? reverseBits(shiftReg) : shiftReg);
+
+            writeRegByte(regIndex, byteIndex, shiftReg);
             byteIndex++;
             break;
         }
@@ -287,6 +285,7 @@ uint8_t ARM7TDMI_RealTimeClock::readRegByte(uint8_t index, uint8_t byte) const {
         LogError("Invalid RTC byte index " << PrintHex(byte) << " for reg " << PrintHex(index));
         return INVALID_MEM_8BIT;
     }
+    LogDebug("Read Index: " << PrintHex(index) << ", Byte: " << PrintHex(byte));
 
     switch (index) {
         case 0x0: {  // Status 1.
@@ -325,6 +324,8 @@ void ARM7TDMI_RealTimeClock::writeRegByte(uint8_t index, uint8_t byte, uint8_t v
         LogError("Invalid RTC byte index " << PrintHex(byte) << " for reg " << PrintHex(index));
         return;
     }
+    LogDebug("Write Index: " << PrintHex(index) << ", Byte: " << PrintHex(byte)
+                             << ", Value: " << PrintHex(value));
 
     switch (index) {
         case 0x0: {  // Status 1.

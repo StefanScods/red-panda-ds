@@ -7,6 +7,7 @@
 #include <unordered_set>
 
 #include "cartridge.h"
+#include "controller.h"
 #include "cpu.h"
 #include "debugger.h"
 #include "e2eTestHarness.h"
@@ -15,7 +16,6 @@
 #include "gpu.h"
 #include "interconnect.h"
 #include "lcd.h"
-#include "controller.h"
 
 namespace RedPandaDS {
 namespace Core {
@@ -182,7 +182,7 @@ private:
     NDS_LCD* ndsLCD = nullptr;
     NDS_GPU* gpu = nullptr;
     NDS_Cartridge* ndsCartridge = nullptr;
-    NDS_Controller*  ndsController= nullptr;
+    NDS_Controller* ndsController = nullptr;
     NDS_Firmware* ndsFirmware = nullptr;
 
     // Callbacks.

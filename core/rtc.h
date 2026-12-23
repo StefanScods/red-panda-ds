@@ -22,11 +22,10 @@ private:
     bool selectDir = false;
 
     // Transfer state
-    uint8_t shiftReg = 0;   // Byte being assembled or shifted out
-    uint8_t bitIndex = 0;   // Bits done in the current byte
-    uint8_t byteIndex = 0;  // Data byte within the selected register
-    uint8_t regIndex = 0;   // Register chosen by the command
-    bool msbFirst = false;  // Game sends the command and data bytes MSB first
+    uint8_t shiftReg = 0;        // Byte being assembled or shifted out
+    uint8_t bitIndex = 0;        // Bits done in the current byte
+    uint8_t byteIndex = 0;       // Data byte within the selected register
+    uint8_t regIndex = 0;        // Register chosen by the command
     bool pendingCommit = false;  // Date/time registers were written during this transfer
 
     // Seconds added to the host clock (set when a game writes the date/time)

@@ -61,7 +61,7 @@ public:
      */
     void bindGPU(NDS_GPU* d_gpu);
     /**
- * @brief Add the NDS controller to the interconnect.
+     * @brief Add the NDS controller to the interconnect.
      *
      * @param d_controller The NDS controller to add
      */
