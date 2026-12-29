@@ -39,6 +39,7 @@ DSEmuCore::DSEmuCore() {
 
     arm7->connectToSisterCPU(arm9);
     arm7->connectSPIDevice(ndsFirmware);
+    arm7->connectSPIDevice(ndsController);
 
     gpu->connectToLCD(ndsLCD);
 }

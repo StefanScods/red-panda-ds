@@ -1,3 +1,4 @@
+#include "controller.h"
 #include "cpu.h"
 #include "gpu.h"
 #include "interconnect.h"
@@ -37,7 +38,10 @@ enum ARM7IOMemoryAddress : uint32_t {
     TM2CNT_H = 0x400010A,
     TM3CNT_L = 0x400010C,
     TM3CNT_H = 0x400010E,
+    KEYINPUT = 0x4000130,
+    KEYCNT = 0x4000132,
     RCNT = 0x4000134,
+    EXTKEYIN = 0x4000136,
     RTC = 0x4000138,
     SPICNT = 0x40001C0,
     SPIDATA = 0x40001C2,
@@ -87,7 +91,10 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::TM2CNT_H:
         case ARM7IOMemoryAddress::TM3CNT_L:
         case ARM7IOMemoryAddress::TM3CNT_H:
+        case ARM7IOMemoryAddress::KEYINPUT:
+        case ARM7IOMemoryAddress::KEYCNT:
         case ARM7IOMemoryAddress::RCNT:
+        case ARM7IOMemoryAddress::EXTKEYIN:
         case ARM7IOMemoryAddress::RTC:
         case ARM7IOMemoryAddress::SPICNT:
         case ARM7IOMemoryAddress::SPIDATA:
@@ -197,7 +204,10 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::TM2CNT_H, arm7ptr->timers[2].readCNT_H())
         IOMAP_CASE(ARM7IOMemoryAddress::TM3CNT_L, arm7ptr->timers[3].readCNT_L())
         IOMAP_CASE(ARM7IOMemoryAddress::TM3CNT_H, arm7ptr->timers[3].readCNT_H())
+        IOMAP_CASE(ARM7IOMemoryAddress::KEYINPUT, controller->readKEYINPUT())
+        IOMAP_CASE(ARM7IOMemoryAddress::KEYCNT, controller->readKEYCNT())
         IOMAP_CASE(ARM7IOMemoryAddress::RCNT, arm7ptr->readRCNT())
+        IOMAP_CASE(ARM7IOMemoryAddress::EXTKEYIN, controller->readEXTKEYIN())
         IOMAP_CASE(ARM7IOMemoryAddress::RTC, arm7ptr->readRTC())
         IOMAP_CASE(ARM7IOMemoryAddress::SPICNT, arm7ptr->readSPICNT())
         IOMAP_CASE(ARM7IOMemoryAddress::SPIDATA, arm7ptr->readSPIDATA())
@@ -249,7 +259,10 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::TM2CNT_H, arm7ptr->timers[2].readCNT_H())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::TM3CNT_L, arm7ptr->timers[3].readCNT_L())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::TM3CNT_H, arm7ptr->timers[3].readCNT_H())
+        IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::KEYINPUT, controller->readKEYINPUT())
+        IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::KEYCNT, controller->readKEYCNT())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::RCNT, arm7ptr->readRCNT())
+        IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::EXTKEYIN, controller->readEXTKEYIN())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::SPICNT, arm7ptr->readSPICNT())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::SPIDATA, arm7ptr->readSPIDATA())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::IME, arm7ptr->readIME())
@@ -345,6 +358,7 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
         IOMAP_CASE(ARM7IOMemoryAddress::TM2CNT_H, arm7ptr->timers[2].writeCNT_H(data))
         IOMAP_CASE(ARM7IOMemoryAddress::TM3CNT_L, arm7ptr->timers[3].writeCNT_L(data))
         IOMAP_CASE(ARM7IOMemoryAddress::TM3CNT_H, arm7ptr->timers[3].writeCNT_H(data))
+        IOMAP_CASE(ARM7IOMemoryAddress::KEYCNT, controller->writeKEYCNT(data))
         IOMAP_CASE(ARM7IOMemoryAddress::RCNT, arm7ptr->writeRCNT(data))
         IOMAP_CASE(ARM7IOMemoryAddress::RTC, arm7ptr->writeRTC(data))
         IOMAP_CASE(ARM7IOMemoryAddress::SPICNT, arm7ptr->writeSPICNT(data))
@@ -409,6 +423,8 @@ void Interconnect::write8IOARM7(uint32_t addr, uint8_t data) {
                               arm7ptr->writeDMASourceAddress(3, val))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::DMA3DAD, arm7ptr->readDMADestAddress(3),
                               arm7ptr->writeDMADestAddress(3, val))
+        IOMAP_CASE_WRITE8_RMW_16BIT(ARM7IOMemoryAddress::KEYCNT, controller->readKEYCNT(),
+                                    controller->writeKEYCNT(data))
         IOMAP_CASE(ARM7IOMemoryAddress::IPCSYNC, arm7ptr->writeIPCSYNC(data))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2(),
                               arm7ptr->writePOWCNT2(data))
