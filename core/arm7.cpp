@@ -151,6 +151,7 @@ void ARM7TDMI::reset() {
 
     spi.reset();
     sound.reset();
+    wifi.reset();
     RCNT.reset();
     rtc.reset();
 
@@ -158,9 +159,6 @@ void ARM7TDMI::reset() {
     reg[SP_REGISTER_NUM] = 0x0380FD80;
     regIRQ[0] = 0x0380FF80;
     regSVC[0] = 0x0380FFC0;
-
-    enableWifi = false;
-    enableSpeakers = true;
 }
 // ==================================================================================================
 busPayload ARM7TDMI::readBus(uint32_t address, uint32_t size, bool codeRead) {
@@ -360,17 +358,14 @@ void ARM7TDMI::cyclePeripherals(cycles cyclesElapsed) {
 // ==================================================================================================
 uint32_t ARM7TDMI::readPOWCNT2() {
     uint32_t result = 0;
-    writeBit(result, enableSpeakers, 0);
-    writeBit(result, enableWifi, 0);
+    writeBit(result, sound.enableSpeakers, 0);
+    writeBit(result, wifi.enableWiFi, 1);
     return 0;
 }
 // ==================================================================================================
 void ARM7TDMI::writePOWCNT2(uint32_t data) {
-    enableSpeakers = readBit(data, 0);
-    enableWifi = readBit(data, 1);
-    if (enableWifi) {
-        LogError("Enabling WiFi is currently unsupported!");
-    }
+    sound.enableSpeakers = readBit(data, 0);
+    wifi.enableWiFi = readBit(data, 1);
 }
 // ==================================================================================================
 

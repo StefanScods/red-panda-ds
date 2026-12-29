@@ -36,6 +36,7 @@ public:
 // ==================================================================================================
 class ARM7TDMI_SoundSubsystem {
 private:
+    bool enableSpeakers;
     ARM7TDMI_SOUNDCNT SOUNDCNT;
     uint32_t SOUNDBIAS;
 

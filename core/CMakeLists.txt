@@ -33,6 +33,7 @@ set(EMU_CORE_SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/spi.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/sound.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/timer.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/wifi.cpp
 
    ${CMAKE_CURRENT_SOURCE_DIR}/armInterpreter/arm_decodeAndExecute.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/armInterpreter/arm_branch.cpp

@@ -2,6 +2,10 @@
 #define ARM7_H
 
 #include "arm.h"
+#include "rtc.h"
+#include "sound.h"
+#include "spi.h"
+#include "wifi.h"
 
 namespace RedPandaDS {
 namespace Core {
@@ -45,12 +49,9 @@ class ARM7TDMI : public ARM {
 private:
     ARM7TDMI_SPIController spi{this};
     ARM7TDMI_SoundSubsystem sound;
+    ARM7TDMI_WiFiSubsystem wifi;
     ARM7TDMI_RCNT RCNT;
     ARM7TDMI_RealTimeClock rtc;
-
-    // Move these into more relevent subclasses later.
-    bool enableWifi;
-    bool enableSpeakers;
 
 public:
     ARM7TDMI(BIOS* d_bios);

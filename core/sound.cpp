@@ -46,6 +46,7 @@ void ARM7TDMI_SOUNDCNT::write(uint32_t data) {
 void ARM7TDMI_SoundSubsystem::reset() {
     SOUNDCNT.reset();
     SOUNDBIAS = 0;
+    enableSpeakers = false;
 }
 // ==================================================================================================
 }  // namespace Core

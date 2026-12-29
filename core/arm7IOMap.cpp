@@ -48,6 +48,7 @@ enum ARM7IOMemoryAddress : uint32_t {
     IPCSYNC = 0x4000180,
     IPCFIFOCNT = 0x4000184,
     IPCFIFOSEND = 0x4000188,
+    WIFIWAITCNT = 0x4000206,
     IME = 0x04000208,
     IE = 0x04000210,
     IF = 0x04000214,
@@ -63,7 +64,9 @@ enum ARM7IOMemoryAddress : uint32_t {
 bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
     // Word align mem accesses.
     addr &= ~0x3;
+    ARM7TDMI* arm7ptr = (ARM7TDMI*)arm7;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return true;
     switch (addr) {
         case ARM7IOMemoryAddress::DISPSTAT:
         case ARM7IOMemoryAddress::VCOUNT:
@@ -101,6 +104,7 @@ bool Interconnect::isIOAddressValidARM7(uint32_t addr) {
         case ARM7IOMemoryAddress::IPCSYNC:
         case ARM7IOMemoryAddress::IPCFIFOCNT:
         case ARM7IOMemoryAddress::IPCFIFOSEND:
+        case ARM7IOMemoryAddress::WIFIWAITCNT:
         case ARM7IOMemoryAddress::IME:
         case ARM7IOMemoryAddress::IE:
         case ARM7IOMemoryAddress::IF:
@@ -121,6 +125,7 @@ uint32_t Interconnect::read32IOARM7(uint32_t addr) {
     // Word align mem accesses.
     addr &= ~0x3;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return arm7ptr->wifi.read32(addr);
     switch (addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0SAD, arm7ptr->readDMASourceAddress(0))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0DAD, arm7ptr->readDMADestAddress(0))
@@ -177,6 +182,7 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
     // Half word align mem accesses.
     addr &= ~0x1;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return arm7ptr->wifi.reade16(addr);
     switch (addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::VCOUNT, gpu->readVCOUNT())
         IOMAP_CASE(ARM7IOMemoryAddress::DISPSTAT, gpu->readDISPSTAT())
@@ -213,6 +219,7 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::SPIDATA, arm7ptr->readSPIDATA())
         IOMAP_CASE(ARM7IOMemoryAddress::IPCSYNC, arm7ptr->readIPCSYNC())
         IOMAP_CASE(ARM7IOMemoryAddress::IPCFIFOCNT, arm7ptr->readIPCFIFOCNT())
+        IOMAP_CASE(ARM7IOMemoryAddress::WIFIWAITCNT, arm7ptr->wifi.readWIFIWAITCNT())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::IME, arm7ptr->readIME())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::IE, arm7ptr->readIE())
         IOMAP_CASE_READ16_32BIT(ARM7IOMemoryAddress::IF, arm7ptr->readIF())
@@ -232,6 +239,7 @@ uint16_t Interconnect::read16IOARM7(uint32_t addr) {
 uint8_t Interconnect::read8IOARM7(uint32_t addr) {
     ARM7TDMI* arm7ptr = (ARM7TDMI*)arm7;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return arm7ptr->wifi.read8(addr);
     switch (addr) {
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::VCOUNT, gpu->readVCOUNT())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::DISPSTAT, gpu->readDISPSTAT())
@@ -265,6 +273,7 @@ uint8_t Interconnect::read8IOARM7(uint32_t addr) {
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::EXTKEYIN, controller->readEXTKEYIN())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::SPICNT, arm7ptr->readSPICNT())
         IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::SPIDATA, arm7ptr->readSPIDATA())
+        IOMAP_CASE_READ8_16BIT(ARM7IOMemoryAddress::WIFIWAITCNT, arm7ptr->wifi.readWIFIWAITCNT())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::IME, arm7ptr->readIME())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::IE, arm7ptr->readIE())
         IOMAP_CASE_READ8_32BIT(ARM7IOMemoryAddress::IF, arm7ptr->readIF())
@@ -286,6 +295,7 @@ void Interconnect::write32IOARM7(uint32_t addr, uint32_t data) {
     // Word align mem accesses.
     addr &= ~0x3;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return arm7ptr->wifi.write32(addr, data);
     switch (addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0SAD, arm7ptr->writeDMASourceAddress(0, data))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0DAD, arm7ptr->writeDMADestAddress(0, data))
@@ -340,6 +350,7 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
     // Half word align mem accesses.
     addr &= ~0x1;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return arm7ptr->wifi.write16(addr, data);
     switch (addr) {
         IOMAP_CASE(ARM7IOMemoryAddress::DISPSTAT, gpu->writeDISPSTAT(data))
         IOMAP_CASE(ARM7IOMemoryAddress::DMA0CNT_L, arm7ptr->writeDMAControl(0, data, true))
@@ -367,6 +378,7 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
         IOMAP_CASE(ARM7IOMemoryAddress::IPCFIFOCNT, arm7ptr->writeIPCFIFOCNT(data))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2(),
                                arm7ptr->writePOWCNT2(data))
+        IOMAP_CASE(ARM7IOMemoryAddress::WIFIWAITCNT, arm7ptr->wifi.writeWIFIWAITCNT(data))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::IME, arm7ptr->readIME(), arm7ptr->writeIME(val))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::IE, arm7ptr->readIE(), arm7ptr->writeIE(val))
         IOMAP_CASE_WRITE16_RMW(ARM7IOMemoryAddress::IF, 0u, arm7ptr->writeIF(val))
@@ -384,6 +396,7 @@ void Interconnect::write16IOARM7(uint32_t addr, uint16_t data) {
 void Interconnect::write8IOARM7(uint32_t addr, uint8_t data) {
     ARM7TDMI* arm7ptr = (ARM7TDMI*)arm7;
     // IO memory map.
+    if (arm7ptr->wifi.isValidWaitStateAddress(addr)) return arm7ptr->wifi.write8(addr, data);
     switch (addr) {
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::DMA0SAD, arm7ptr->readDMASourceAddress(0),
                               arm7ptr->writeDMASourceAddress(0, val))
@@ -428,6 +441,9 @@ void Interconnect::write8IOARM7(uint32_t addr, uint8_t data) {
         IOMAP_CASE(ARM7IOMemoryAddress::IPCSYNC, arm7ptr->writeIPCSYNC(data))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::POWCNT2, arm7ptr->readPOWCNT2(),
                               arm7ptr->writePOWCNT2(data))
+        IOMAP_CASE_WRITE8_RMW_16BIT(ARM7IOMemoryAddress::WIFIWAITCNT,
+                                    arm7ptr->wifi.readWIFIWAITCNT(),
+                                    arm7ptr->wifi.writeWIFIWAITCNT(data))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::IME, arm7ptr->readIME(), arm7ptr->writeIME(val))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::IE, arm7ptr->readIE(), arm7ptr->writeIE(val))
         IOMAP_CASE_WRITE8_RMW(ARM7IOMemoryAddress::IF, 0u, arm7ptr->writeIF(val))

@@ -7,9 +7,6 @@
 
 #include "bios.h"
 #include "dma.h"
-#include "rtc.h"
-#include "sound.h"
-#include "spi.h"
 #include "timer.h"
 #include "types.h"
 #include "utils.h"
