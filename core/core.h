@@ -100,6 +100,11 @@ public:
     void runApplicationIteration();
 
     /**
+     * @brief Tells the core that a frame has finished generating.
+     */
+    void postFrameEnd();
+
+    /**
      * @brief Adds en event to the Core event queue.
      *
      * @tparam T Type of event to add.
@@ -171,6 +176,10 @@ public:
         assert(onStateChangeCallback == nullptr && "onStateChangeCallback already set!");
         onStateChangeCallback = callback;
     }
+    void setOnFrameGenEndCallback(const std::function<void()>& callback) {
+        assert(setOnFrameGenEndCallback == nullptr && "setOnFrameGenEndCallback already set!");
+        onFrameGenEndCallback = callback;
+    }
 
 private:
     // Components.
@@ -188,6 +197,7 @@ private:
     // Callbacks.
     std::function<void()> onFrameEndCallback = nullptr;
     std::function<void()> onStateChangeCallback = nullptr;
+    std::function<void()> onFrameGenEndCallback = nullptr;
 
     // FPS Trackers.
     std::chrono::_V2::system_clock::time_point endOfFrameTargetTime;

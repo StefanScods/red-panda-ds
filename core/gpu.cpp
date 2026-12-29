@@ -130,6 +130,7 @@ void NDS_GPU::renderDot() {
 
         // VBlank
         case NDS_GPUFrameState::VBlankStart: {
+            if (postFrameEndCallback != nullptr) postFrameEndCallback();
             DISPSTAT.hBlank = 0;
             DISPSTAT.vBlank = 1;
             if (DISPSTAT.vBlankIRQEnable) {

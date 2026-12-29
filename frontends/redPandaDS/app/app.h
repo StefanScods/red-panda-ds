@@ -76,6 +76,11 @@ public:
     void stopEmulation();
 
     /**
+     * @brief Callback function once a frame is finished generating.
+     */
+    void onFrameGenEnd();
+
+    /**
      * @brief Main execution loop of the emulator. Drives the emulator core at a fixed FPS.
      */
     void emulationThreadBody();

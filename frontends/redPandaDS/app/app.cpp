@@ -77,6 +77,7 @@ int RedPandaDSApp::run() {
                                   Qt::QueuedConnection);
     });
     core->setOnStateChangeCallback([this] { this->handleCoreExecutionModeChange(); });
+    core->setOnFrameGenEndCallback([this] { this->onFrameGenEnd(); });
 
     // Show the main window.
     mainWindow->show();
@@ -140,6 +141,9 @@ void RedPandaDSApp::stopEmulation() {
     QMetaObject::invokeMethod(
         mainWindow, [this]() { mainWindow->setWindowTitle(APP_TITLE.c_str()); },
         Qt::QueuedConnection);
+}
+// ==================================================================================================
+void RedPandaDSApp::onFrameGenEnd() {
 }
 // ==================================================================================================
 void RedPandaDSApp::emulationThreadBody() {

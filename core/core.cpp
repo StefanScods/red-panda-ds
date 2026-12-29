@@ -42,6 +42,7 @@ DSEmuCore::DSEmuCore() {
     arm7->connectSPIDevice(ndsController);
 
     gpu->connectToLCD(ndsLCD);
+    gpu->setPostFrameEndCallback([this] { this->postFrameEnd(); });
 }
 // ==================================================================================================
 DSEmuCore::~DSEmuCore() {
@@ -174,6 +175,10 @@ void DSEmuCore::runApplicationIteration() {
         default:
             break;
     }
+}
+// ==================================================================================================
+void DSEmuCore::postFrameEnd() {
+    if (onFrameEndCallback) onFrameEndCallback();
 }
 // ==================================================================================================
 cycles DSEmuCore::processNextEvent() {

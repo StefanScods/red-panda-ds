@@ -1,6 +1,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <cassert>
 #include <cstdint>
 
 namespace RedPandaDS {

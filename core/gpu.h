@@ -1,6 +1,8 @@
 #ifndef GPU_H
 #define GPU_H
 
+#include <functional>
+
 #include "types.h"
 
 namespace RedPandaDS {
@@ -68,6 +70,8 @@ private:
     Interconnect* bus = nullptr;
     NDS_LCD* lcd = nullptr;
 
+    std::function<void()> postFrameEndCallback = nullptr;
+
     // Cycle trackers + main logic.
     uint32_t currentDot = 0;
     cycles currentCycle = 0;
@@ -97,6 +101,14 @@ public:
      * @param d_lcd The LCD to "connect" to.
      */
     void connectToLCD(NDS_LCD* d_lcd) { lcd = d_lcd; }
+
+    /**
+     * @brief Set the post VBlank callback function.
+     */
+    void setPostFrameEndCallback(const std::function<void()>& callback) {
+        assert(postFrameEndCallback == nullptr && "postFrameEndCallback already set!");
+        postFrameEndCallback = callback;
+    }
 
     /**
      * @brief Sets the target number of cycles -> determines how long to execute for.
