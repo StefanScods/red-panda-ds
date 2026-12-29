@@ -68,6 +68,16 @@ public:
     void bindController(NDS_Controller* d_controller);
 
     /**
+     * @brief Sends an interrupt to the CPUs connected to the bus.
+     *
+     * @param flag The flag to trigger.
+     * @param sendArm7 True to send interrupt to the ARM7.
+     * @param sendArm9 True to send interrupt to the ARM9.
+     */
+    void sendInterrupt(InterruptFlags::InterruptFlags flag, bool sendArm7 = true,
+                       bool sendArm9 = true);
+
+    /**
      * @brief Read 32 bits from the specified address.
      *
      * @param addr Address to read from

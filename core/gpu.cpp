@@ -85,7 +85,7 @@ void NDS_GPU::renderDot() {
         if (DISPSTAT.vCountCompSetting == VCOUNT) {
             DISPSTAT.vCountComp = 1;
             if (DISPSTAT.vCountCompIRQEnable) {
-                LogError("DISPSTAT.vCountCompIRQEnable = true currently not supported!");
+                bus->sendInterrupt(InterruptFlags::LCD_VCounterMatch);
             }
         }
     }
@@ -112,7 +112,7 @@ void NDS_GPU::renderDot() {
         case NDS_GPUFrameState::HBlankStart: {
             DISPSTAT.hBlank = 1;
             if (DISPSTAT.hBlankIRQEnable) {
-                LogError("DISPSTAT.hBlankIRQEnable = true currently not supported!");
+                bus->sendInterrupt(InterruptFlags::LCD_HBlank);
             }
             DISPSTAT.vBlank = 0;
             state = NDS_GPUFrameState::HBlank;
@@ -133,7 +133,7 @@ void NDS_GPU::renderDot() {
             DISPSTAT.hBlank = 0;
             DISPSTAT.vBlank = 1;
             if (DISPSTAT.vBlankIRQEnable) {
-                LogError("DISPSTAT.vBlankIRQEnable = true currently not supported!");
+                bus->sendInterrupt(InterruptFlags::LCD_VBlank);
             }
             state = NDS_GPUFrameState::VBlank;
             [[fallthrough]];

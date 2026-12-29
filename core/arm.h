@@ -171,34 +171,6 @@ struct PipelineStage {
     uint32_t addr = 0;
 };
 
-namespace InterruptFlags {
-enum InterruptFlags : uint8_t {
-    LCD_VBlank = 0,
-    LCD_HBlank = 1,
-    LCD_VCounterMatch = 2,
-    Timer0Overflow = 3,
-    Timer1Overflow = 4,
-    Timer2Overflow = 5,
-    Timer3Overflow = 6,
-    SIO_RTC = 7,
-    DMA0 = 8,
-    DMA1 = 9,
-    DMA2 = 10,
-    DMA3 = 11,
-    Keypad = 12,
-    GBA_Slot = 13,
-    IPC_Sync = 16,
-    IPC_SendFIFOEmpty = 17,
-    IPC_RecvFIFONotEmpty = 18,
-    NDS_SlotTransferComplete = 19,
-    NDS_SlotIREQ_MC = 20,
-    GeometryFIFO = 21,
-    ScreensUnfolding = 22,
-    SPI = 23,
-    Wifi = 24,
-};
-}
-
 extern std::vector<std::string> g_regNames;
 
 // Used in Bus Contention logic.

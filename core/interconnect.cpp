@@ -75,6 +75,12 @@ void Interconnect::bindController(NDS_Controller* d_controller) {
     controller = d_controller;
 }
 // ==================================================================================================
+void Interconnect::sendInterrupt(InterruptFlags::InterruptFlags flag, bool sendArm7,
+                                 bool sendArm9) {
+    if (arm7 != nullptr && sendArm7) arm7->interruptRequest(flag);
+    if (arm9 != nullptr && sendArm9) arm9->interruptRequest(flag);
+}
+// ==================================================================================================
 uint32_t Interconnect::read32ARM7(uint32_t addr, bool forceSafe) {
     // Word align mem accesses.
     addr &= ~0x3;
