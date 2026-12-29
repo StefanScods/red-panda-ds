@@ -77,6 +77,7 @@ public:
     // Emulated SWI handlers.
     cycles WaitByLoop();
     cycles IntrWait();
+    cycles Halt();
     cycles CpuSet();
     cycles GetCRC16();
 

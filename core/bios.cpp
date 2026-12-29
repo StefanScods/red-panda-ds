@@ -51,6 +51,11 @@ cycles NDS_BIOS::IntrWait() {
     return 1;
 }
 // ==================================================================================================
+cycles NDS_BIOS::Halt() {
+    cpu->setProcessorState(ProcessorStates::Halted);
+    return 1;
+}
+// ==================================================================================================
 cycles NDS_BIOS::CpuSet() {
     uint32_t sourceAddr = cpu->readReg(0);
     uint32_t destAddr = cpu->readReg(1);
@@ -195,6 +200,9 @@ cycles NDS_ARM9_BIOS::handleSWI(uint32_t vector) {
         case 0x4:
             returnVal = IntrWait();
             break;
+        case 0x6:
+            returnVal = Halt();
+            break;
         case 0xB:
             returnVal = CpuSet();
             break;
@@ -224,6 +232,9 @@ cycles NDS_ARM7_BIOS::handleSWI(uint32_t vector) {
             break;
         case 0x4:
             returnVal = IntrWait();
+            break;
+        case 0x6:
+            returnVal = Halt();
             break;
         case 0xB:
             returnVal = CpuSet();
